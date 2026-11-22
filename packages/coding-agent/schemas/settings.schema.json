@@ -273,7 +273,7 @@
         "type": "string"
       },
       "minItems": 1,
-      "description": "Command `pi update` runs to update Pi itself, in argv form such as [\"mise\", \"use\", \"-g\", \"npm:{packageName}@{version}\"]. Placeholders: {packageName}, {version}, {installSpec}. PI_SELF_UPDATE_COMMAND takes precedence. Global setting only."
+      "description": "Command `zpi update` runs to update zpi itself, in argv form such as [\"mise\", \"use\", \"-g\", \"npm:{packageName}@{version}\"]. Placeholders: {packageName}, {version}, {installSpec}. PI_SELF_UPDATE_COMMAND takes precedence. Global setting only."
     },
     "collapseChangelog": {
       "type": "boolean",
@@ -282,8 +282,8 @@
     },
     "enableInstallTelemetry": {
       "type": "boolean",
-      "description": "Send an anonymous version and update ping after changelog-detected updates.",
-      "default": true
+      "description": "Legacy pi setting; ignored because zpi always disables install telemetry.",
+      "default": false
     },
     "enableAnalytics": {
       "type": "boolean",

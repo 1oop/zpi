@@ -1,0 +1,1271 @@
+diff --git a/.github/workflows/build-binaries.yml b/.github/workflows/build-binaries.yml
+index 8e8bf1307..812290b1b 100644
+--- a/.github/workflows/build-binaries.yml
++++ b/.github/workflows/build-binaries.yml
+@@ -61,7 +61,7 @@ jobs:
+           ./scripts/create-source-archive.sh \
+             --version "${VERSION}" \
+             --ref HEAD \
+-            --out "release-assets/pi-${VERSION}-source.tar.gz"
++            --out "release-assets/zpi-${VERSION}-source.tar.gz"
+ 
+       - name: Build binaries from source archive
+         run: |
+@@ -70,8 +70,8 @@ jobs:
+           VERSION="${RELEASE_TAG#v}"
+           build_root="$(mktemp -d)"
+           trap 'rm -rf "${build_root}"' EXIT
+-          tar -xzf "release-assets/pi-${VERSION}-source.tar.gz" -C "${build_root}"
+-          "${build_root}/pi-${VERSION}/scripts/build-binaries.sh" \
++          tar -xzf "release-assets/zpi-${VERSION}-source.tar.gz" -C "${build_root}"
++          "${build_root}/zpi-${VERSION}/scripts/build-binaries.sh" \
+             --offline-model-data \
+             --out "${GITHUB_WORKSPACE}/packages/coding-agent/binaries"
+ 
+@@ -91,12 +91,12 @@ jobs:
+           cd packages/coding-agent/binaries
+ 
+           binary_assets=(
+-            pi-darwin-arm64.tar.gz
+-            pi-darwin-x64.tar.gz
+-            pi-linux-x64.tar.gz
+-            pi-linux-arm64.tar.gz
+-            pi-windows-x64.zip
+-            pi-windows-arm64.zip
++            zpi-darwin-arm64.tar.gz
++            zpi-darwin-x64.tar.gz
++            zpi-linux-x64.tar.gz
++            zpi-linux-arm64.tar.gz
++            zpi-windows-x64.zip
++            zpi-windows-arm64.zip
+           )
+ 
+           for asset in "${binary_assets[@]}"; do
+@@ -106,15 +106,15 @@ jobs:
+           cp "${binary_assets[@]}" "${GITHUB_WORKSPACE}/release-assets/"
+ 
+           cd "${GITHUB_WORKSPACE}/release-assets"
+-          source_asset="pi-${VERSION}-source.tar.gz"
++          source_asset="zpi-${VERSION}-source.tar.gz"
+           release_assets=(
+             "${source_asset}"
+-            pi-darwin-arm64.tar.gz
+-            pi-darwin-x64.tar.gz
+-            pi-linux-x64.tar.gz
+-            pi-linux-arm64.tar.gz
+-            pi-windows-x64.zip
+-            pi-windows-arm64.zip
++            zpi-darwin-arm64.tar.gz
++            zpi-darwin-x64.tar.gz
++            zpi-linux-x64.tar.gz
++            zpi-linux-arm64.tar.gz
++            zpi-windows-x64.zip
++            zpi-windows-arm64.zip
+             pi-coding-agent-install-package.json
+             pi-coding-agent-install-package-lock.json
+           )
+@@ -166,21 +166,21 @@ jobs:
+           case "${runtime_platform}" in
+             darwin-arm64|darwin-x64|linux-arm64|linux-x64)
+               platform="${runtime_platform}"
+-              archive="release-assets/pi-${platform}.tar.gz"
+-              root="extracted/pi"
+-              binary="${root}/pi"
++              archive="release-assets/zpi-${platform}.tar.gz"
++              root="extracted/zpi"
++              binary="${root}/zpi"
+               ;;
+             win32-arm64)
+               platform="windows-arm64"
+-              archive="release-assets/pi-${platform}.zip"
++              archive="release-assets/zpi-${platform}.zip"
+               root="extracted"
+-              binary="${root}/pi.exe"
++              binary="${root}/zpi.exe"
+               ;;
+             win32-x64)
+               platform="windows-x64"
+-              archive="release-assets/pi-${platform}.zip"
++              archive="release-assets/zpi-${platform}.zip"
+               root="extracted"
+-              binary="${root}/pi.exe"
++              binary="${root}/zpi.exe"
+               ;;
+             *)
+               echo "::error::Unsupported runner platform ${runtime_platform}"
+@@ -232,15 +232,15 @@ jobs:
+           cd release-assets
+ 
+           VERSION="${RELEASE_TAG#v}"
+-          source_asset="pi-${VERSION}-source.tar.gz"
++          source_asset="zpi-${VERSION}-source.tar.gz"
+           expected_assets=(
+             "${source_asset}"
+-            pi-darwin-arm64.tar.gz
+-            pi-darwin-x64.tar.gz
+-            pi-linux-x64.tar.gz
+-            pi-linux-arm64.tar.gz
+-            pi-windows-x64.zip
+-            pi-windows-arm64.zip
++            zpi-darwin-arm64.tar.gz
++            zpi-darwin-x64.tar.gz
++            zpi-linux-x64.tar.gz
++            zpi-linux-arm64.tar.gz
++            zpi-windows-x64.zip
++            zpi-windows-arm64.zip
+             pi-coding-agent-install-package.json
+             pi-coding-agent-install-package-lock.json
+             SHA256SUMS
+@@ -262,15 +262,15 @@ jobs:
+           cd release-assets
+ 
+           VERSION="${RELEASE_TAG#v}"
+-          source_asset="pi-${VERSION}-source.tar.gz"
++          source_asset="zpi-${VERSION}-source.tar.gz"
+           release_assets=(
+             "${source_asset}"
+-            pi-darwin-arm64.tar.gz
+-            pi-darwin-x64.tar.gz
+-            pi-linux-x64.tar.gz
+-            pi-linux-arm64.tar.gz
+-            pi-windows-x64.zip
+-            pi-windows-arm64.zip
++            zpi-darwin-arm64.tar.gz
++            zpi-darwin-x64.tar.gz
++            zpi-linux-x64.tar.gz
++            zpi-linux-arm64.tar.gz
++            zpi-windows-x64.zip
++            zpi-windows-arm64.zip
+             pi-coding-agent-install-package.json
+             pi-coding-agent-install-package-lock.json
+             SHA256SUMS
+diff --git a/.github/workflows/nix.yml b/.github/workflows/nix.yml
+index 17d350c84..0147c7d0f 100644
+--- a/.github/workflows/nix.yml
++++ b/.github/workflows/nix.yml
+@@ -127,10 +127,10 @@ jobs:
+ 
+       - name: Smoke-test
+         run: |
+-          ./result/bin/pi --version
+-          ./result/bin/pi --help > /dev/null
++          ./result/bin/zpi --version
++          ./result/bin/zpi --help > /dev/null
+           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+-            test "$(./result/bin/pi --version)" = "${GITHUB_REF_NAME#v}"
++            test "$(./result/bin/zpi --version)" = "${GITHUB_REF_NAME#v}"
+           fi
+ 
+   update-stable:
+diff --git a/flake.nix b/flake.nix
+index 266f69456..8be1c8b47 100644
+--- a/flake.nix
++++ b/flake.nix
+@@ -1,5 +1,5 @@
+ {
+-  description = "Pi coding agent";
++  description = "zpi coding agent";
+ 
+   inputs = {
+     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+@@ -35,20 +35,20 @@
+     {
+       packages = forAllSystems (system: {
+         default = packageFor system;
+-        pi = packageFor system;
++        zpi = packageFor system;
+       });
+ 
+       apps = forAllSystems (system: {
+         default = {
+           type = "app";
+-          program = "${self.packages.${system}.default}/bin/pi";
+-          meta.description = "Pi coding agent";
++          program = "${self.packages.${system}.default}/bin/zpi";
++          meta.description = "zpi coding agent";
+         };
+-        pi = self.apps.${system}.default;
++        zpi = self.apps.${system}.default;
+       });
+ 
+       overlays.default = final: _previous: {
+-        pi = final.callPackage ./nix/package.nix { source = self; };
++        zpi = final.callPackage ./nix/package.nix { source = self; };
+       };
+     };
+ }
+diff --git a/nix/package.nix b/nix/package.nix
+index e1c33112f..6ed49659c 100644
+--- a/nix/package.nix
++++ b/nix/package.nix
+@@ -92,7 +92,7 @@ let
+   };
+ in
+ stdenv.mkDerivation {
+-  pname = "pi";
++  pname = "zpi";
+   inherit (packageJson) version;
+   src = installLock;
+   inherit npmDeps;
+@@ -124,7 +124,7 @@ stdenv.mkDerivation {
+     # find npm for package installs; append it so that shells started by the
+     # bash tool keep the user's node/npm (e.g. from mise or nvm). fd, ripgrep,
+     # and the clipboard tools are Pi's own dependencies and take precedence.
+-    makeWrapper ${nodejs}/bin/node "$out/bin/pi" \
++    makeWrapper ${nodejs}/bin/node "$out/bin/zpi" \
+       --add-flags "$out/lib/pi/node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js" \
+       --suffix PATH : ${lib.makeBinPath [ nodejs ]} \
+       --prefix PATH : ${
+@@ -146,7 +146,7 @@ stdenv.mkDerivation {
+   doInstallCheck = true;
+   installCheckPhase = ''
+     runHook preInstallCheck
+-    test "$("$out/bin/pi" --version)" = "${packageJson.version}"
++    test "$("$out/bin/zpi" --version)" = "${packageJson.version}"
+     # Load host-platform TUI helpers directly so missing native dependencies
+     # fail the build rather than silently disabling clipboard support.
+     ${nodejs}/bin/node -e \
+@@ -167,7 +167,7 @@ stdenv.mkDerivation {
+     description = packageJson.description;
+     homepage = "https://pi.dev";
+     license = lib.licenses.mit;
+-    mainProgram = "pi";
++    mainProgram = "zpi";
+     platforms = [
+       "aarch64-darwin"
+       "aarch64-linux"
+diff --git a/package-lock.json b/package-lock.json
+index 30c76a545..f90d77ce1 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -6481,7 +6481,7 @@
+ 				"yaml": "2.9.0"
+ 			},
+ 			"bin": {
+-				"pi": "dist/bundle/cli.js"
++				"zpi": "dist/bundle/cli.js"
+ 			},
+ 			"devDependencies": {
+ 				"@types/cross-spawn": "6.0.6",
+diff --git a/packages/coding-agent/examples/extensions/subagent/index.ts b/packages/coding-agent/examples/extensions/subagent/index.ts
+index 28dbc0e45..17e7706b2 100644
+--- a/packages/coding-agent/examples/extensions/subagent/index.ts
++++ b/packages/coding-agent/examples/extensions/subagent/index.ts
+@@ -1,7 +1,7 @@
+ /**
+  * Subagent Tool - Delegate tasks to specialized agents
+  *
+- * Spawns a separate `pi` process for each subagent invocation,
++ * Spawns a separate coding-agent process for each subagent invocation,
+  * giving it an isolated context window.
+  *
+  * Supports three modes:
+@@ -20,6 +20,7 @@ import type { AgentToolResult, ThinkingLevel } from "@earendil-works/pi-agent-co
+ import type { Message } from "@earendil-works/pi-ai";
+ import { StringEnum } from "@earendil-works/pi-ai";
+ import {
++	APP_NAME,
+ 	CONFIG_DIR_NAME,
+ 	DEFAULT_MAX_BYTES,
+ 	DEFAULT_MAX_LINES,
+@@ -306,7 +307,7 @@ function getPiInvocation(args: string[]): { command: string; args: string[] } {
+ 		return { command: process.execPath, args };
+ 	}
+ 
+-	return { command: "pi", args };
++	return { command: APP_NAME, args };
+ }
+ 
+ type OnUpdateCallback = (partial: AgentToolResult<SubagentDetails>) => void;
+diff --git a/packages/coding-agent/install-lock/package-lock.json b/packages/coding-agent/install-lock/package-lock.json
+index f284b6c03..13473f656 100644
+--- a/packages/coding-agent/install-lock/package-lock.json
++++ b/packages/coding-agent/install-lock/package-lock.json
+@@ -484,7 +484,7 @@
+ 				"yaml": "2.9.0"
+ 			},
+ 			"bin": {
+-				"pi": "dist/bundle/cli.js"
++				"zpi": "dist/bundle/cli.js"
+ 			},
+ 			"engines": {
+ 				"node": ">=22.19.0"
+diff --git a/packages/coding-agent/package.json b/packages/coding-agent/package.json
+index e1a43e9b4..f21f585a2 100644
+--- a/packages/coding-agent/package.json
++++ b/packages/coding-agent/package.json
+@@ -4,10 +4,11 @@
+ 	"description": "Coding agent CLI with read, bash, edit, write tools and session management",
+ 	"type": "module",
+ 	"piConfig": {
++		"name": "zpi",
+ 		"configDir": ".pi"
+ 	},
+ 	"bin": {
+-		"pi": "dist/bundle/cli.js"
++		"zpi": "dist/bundle/cli.js"
+ 	},
+ 	"main": "./dist/index.js",
+ 	"types": "./dist/index.d.ts",
+@@ -32,7 +33,7 @@
+ 		"clean": "node ../../scripts/package-files.mjs clean dist",
+ 		"build": "npm run build:unbundled && node ../../scripts/build-coding-agent-bundle.mjs",
+ 		"build:unbundled": "tsc -p tsconfig.build.json && node ../../scripts/package-files.mjs executable dist/cli.js dist/rpc-entry.js && npm run copy-assets",
+-		"build:binary": "npm --prefix ../tui run build && npm --prefix ../telemetry run build && npm --prefix ../ai run build && npm --prefix ../agent run build && npm run build && bun build --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --compile-autoload-package-json ./dist/bun/cli.js ./src/utils/image-resize-worker.ts ./src/extensions/codemode/worker.ts --outfile dist/pi && npm run copy-binary-assets",
++		"build:binary": "npm --prefix ../tui run build && npm --prefix ../telemetry run build && npm --prefix ../ai run build && npm --prefix ../agent run build && npm run build && bun build --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --compile-autoload-package-json ./dist/bun/cli.js ./src/utils/image-resize-worker.ts ./src/extensions/codemode/worker.ts --outfile dist/zpi && npm run copy-binary-assets",
+ 		"copy-assets": "node ../../scripts/package-files.mjs copy \"src/modes/interactive/theme/*.json\" dist/modes/interactive/theme && node ../../scripts/package-files.mjs copy \"src/modes/interactive/assets/*.png\" dist/modes/interactive/assets && node ../../scripts/package-files.mjs copy src/core/export-html/template.html src/core/export-html/template.css src/core/export-html/template.js dist/core/export-html && node ../../scripts/package-files.mjs copy \"src/core/export-html/vendor/*.js\" dist/core/export-html/vendor",
+ 		"copy-binary-assets": "node ../../scripts/package-files.mjs copy package.json README.md CHANGELOG.md docs examples ../../node_modules/@silvia-odwyer/photon-node/photon_rs_bg.wasm dist && node ../../scripts/package-files.mjs copy \"src/modes/interactive/theme/*.json\" dist/theme && node ../../scripts/package-files.mjs copy \"src/modes/interactive/assets/*.png\" dist/assets && node ../../scripts/package-files.mjs copy src/core/export-html/template.html dist/export-html && node ../../scripts/package-files.mjs copy \"src/core/export-html/vendor/*.js\" dist/export-html/vendor",
+ 		"test": "vitest --run",
+diff --git a/packages/coding-agent/schemas/settings.schema.json b/packages/coding-agent/schemas/settings.schema.json
+index cc28afe3a..b20995dda 100644
+--- a/packages/coding-agent/schemas/settings.schema.json
++++ b/packages/coding-agent/schemas/settings.schema.json
+@@ -273,7 +273,7 @@
+         "type": "string"
+       },
+       "minItems": 1,
+-      "description": "Command `pi update` runs to update Pi itself, in argv form such as [\"mise\", \"use\", \"-g\", \"npm:{packageName}@{version}\"]. Placeholders: {packageName}, {version}, {installSpec}. PI_SELF_UPDATE_COMMAND takes precedence. Global setting only."
++      "description": "Command `zpi update` runs to update zpi itself, in argv form such as [\"mise\", \"use\", \"-g\", \"npm:{packageName}@{version}\"]. Placeholders: {packageName}, {version}, {installSpec}. PI_SELF_UPDATE_COMMAND takes precedence. Global setting only."
+     },
+     "collapseChangelog": {
+       "type": "boolean",
+@@ -282,8 +282,8 @@
+     },
+     "enableInstallTelemetry": {
+       "type": "boolean",
+-      "description": "Send an anonymous version and update ping after changelog-detected updates.",
+-      "default": true
++      "description": "Legacy pi setting; ignored because zpi always disables install telemetry.",
++      "default": false
+     },
+     "enableAnalytics": {
+       "type": "boolean",
+diff --git a/packages/coding-agent/src/cli/args.ts b/packages/coding-agent/src/cli/args.ts
+index bf38841d2..5ae969046 100644
+--- a/packages/coding-agent/src/cli/args.ts
++++ b/packages/coding-agent/src/cli/args.ts
+@@ -290,7 +290,7 @@ ${chalk.bold("Commands:")}
+   ${APP_NAME} install <source> [-l]     Install extension source and add to settings
+   ${APP_NAME} remove <source> [-l]      Remove extension source from settings
+   ${APP_NAME} uninstall <source> [-l]   Alias for remove
+-  ${APP_NAME} update [source|self|pi]   Update pi, extensions, or model catalogs
++  ${APP_NAME} update [source|self|zpi]  Update zpi, extensions, or model catalogs
+   ${APP_NAME} list                      List installed extensions from settings
+   ${APP_NAME} config [-l]               Open TUI to enable/disable package resources (Tab switches scope)
+   ${APP_NAME} auth <command>            Log in or out, print credentials, or check provider readiness
+@@ -465,8 +465,8 @@ ${chalk.bold("Environment Variables:")}
+   ${ENV_SESSION_DIR.padEnd(32)} - Session storage directory (overridden by --session-dir)
+   PI_PACKAGE_DIR                   - Override package directory (for Nix/Guix store paths)
+   PI_OFFLINE                       - Disable startup network operations when set to 1/true/yes
+-  PI_SELF_UPDATE_COMMAND           - Command pi update runs to update pi itself ({packageName}, {version}, {installSpec})
+-  PI_TELEMETRY                     - Override install telemetry when set to 1/true/yes or 0/false/no
++  PI_SELF_UPDATE_COMMAND           - Command zpi update runs to update zpi itself ({packageName}, {version}, {installSpec})
++  PI_TELEMETRY                     - Ignored; install telemetry is always disabled in zpi
+   PI_SHARE_VIEWER_URL              - Base URL for /share command (default: https://pi.dev/session/)
+ 
+ ${chalk.bold("Built-in Tool Names:")}
+diff --git a/packages/coding-agent/src/cli/auth-command.ts b/packages/coding-agent/src/cli/auth-command.ts
+index 687e5dbd5..b33e99a31 100644
+--- a/packages/coding-agent/src/cli/auth-command.ts
++++ b/packages/coding-agent/src/cli/auth-command.ts
+@@ -38,11 +38,11 @@ export function isAuthCommandHelp(args: string[]): boolean {
+ 
+ export function printAuthCommandHelp(): void {
+ 	console.log(`Usage:
+-  pi auth login <provider> [--api-key] [--no-browser]
+-  pi auth logout <provider>
+-  pi auth print-api-key [--provider <provider>] [--model <model>]
+-  pi auth print-bearer-token [--provider <provider>] [--model <model>] [--min-expiry <duration>]
+-  pi auth check [--provider <provider>] [--model <model>] [--json] [--credentials] [--no-refresh]
++  ${APP_NAME} auth login <provider> [--api-key] [--no-browser]
++  ${APP_NAME} auth logout <provider>
++  ${APP_NAME} auth print-api-key [--provider <provider>] [--model <model>]
++  ${APP_NAME} auth print-bearer-token [--provider <provider>] [--model <model>] [--min-expiry <duration>]
++  ${APP_NAME} auth check [--provider <provider>] [--model <model>] [--json] [--credentials] [--no-refresh]
+ 
+ Log in to and out of model providers, print their credentials for external clients, or check that they are ready.
+ Credentials are stored in ~/.pi/agent/auth.json.
+diff --git a/packages/coding-agent/src/cli/auth-logout.ts b/packages/coding-agent/src/cli/auth-logout.ts
+index 59a201440..6557c2ef1 100644
+--- a/packages/coding-agent/src/cli/auth-logout.ts
++++ b/packages/coding-agent/src/cli/auth-logout.ts
+@@ -15,7 +15,7 @@ export interface AuthLogoutOptions {
+ const AUTH_LOGOUT_USAGE = `${APP_NAME} auth logout <provider>`;
+ 
+ /**
+- * Run `pi auth logout <provider>`: remove the credential `pi auth login` or /login stored, and return the exit code.
++ * Run `zpi auth logout <provider>`: remove the credential `zpi auth login` or /login stored, and return the exit code.
+  * Environment variables and models.json config stay, as with /logout.
+  */
+ export async function runAuthLogout(args: string[], options: AuthLogoutOptions): Promise<number> {
+diff --git a/packages/coding-agent/src/config.ts b/packages/coding-agent/src/config.ts
+index 5a9552d5d..fddb388aa 100644
+--- a/packages/coding-agent/src/config.ts
++++ b/packages/coding-agent/src/config.ts
+@@ -606,9 +606,9 @@ export const APP_TITLE: string = piConfigName ? APP_NAME : "π";
+ export const CONFIG_DIR_NAME: string = pkg.piConfig?.configDir || ".pi";
+ export const VERSION: string = pkg.version || "0.0.0";
+ 
+-// e.g., PI_CODING_AGENT_DIR or TAU_CODING_AGENT_DIR
+-export const ENV_AGENT_DIR = `${APP_NAME.toUpperCase()}_CODING_AGENT_DIR`;
+-export const ENV_SESSION_DIR = `${APP_NAME.toUpperCase()}_CODING_AGENT_SESSION_DIR`;
++// Keep pi's environment variables so existing .pi configurations remain portable to zpi.
++export const ENV_AGENT_DIR = "PI_CODING_AGENT_DIR";
++export const ENV_SESSION_DIR = "PI_CODING_AGENT_SESSION_DIR";
+ 
+ export function expandTildePath(path: string): string {
+ 	return normalizePath(path);
+diff --git a/packages/coding-agent/src/core/settings-defaults.ts b/packages/coding-agent/src/core/settings-defaults.ts
+index 2191ce1d0..30f84fc38 100644
+--- a/packages/coding-agent/src/core/settings-defaults.ts
++++ b/packages/coding-agent/src/core/settings-defaults.ts
+@@ -29,7 +29,7 @@ export const SETTINGS_DEFAULTS = {
+ 	quietStartup: false,
+ 	defaultProjectTrust: "ask",
+ 	collapseChangelog: false,
+-	enableInstallTelemetry: true,
++	enableInstallTelemetry: false,
+ 	enableAnalytics: false,
+ 	enableSkillCommands: true,
+ 	terminal: {
+diff --git a/packages/coding-agent/src/core/settings-schema.ts b/packages/coding-agent/src/core/settings-schema.ts
+index 1ef797338..c5451aab5 100644
+--- a/packages/coding-agent/src/core/settings-schema.ts
++++ b/packages/coding-agent/src/core/settings-schema.ts
+@@ -287,7 +287,7 @@ export const SettingsSchema = Type.Object(
+ 			Type.Array(Type.String(), {
+ 				minItems: 1,
+ 				description:
+-					'Command `pi update` runs to update Pi itself, in argv form such as ["mise", "use", "-g", "npm:{packageName}@{version}"]. Placeholders: {packageName}, {version}, {installSpec}. PI_SELF_UPDATE_COMMAND takes precedence. Global setting only.',
++					'Command `zpi update` runs to update zpi itself, in argv form such as ["mise", "use", "-g", "npm:{packageName}@{version}"]. Placeholders: {packageName}, {version}, {installSpec}. PI_SELF_UPDATE_COMMAND takes precedence. Global setting only.',
+ 			}),
+ 		),
+ 		collapseChangelog: Type.Optional(
+@@ -298,7 +298,7 @@ export const SettingsSchema = Type.Object(
+ 		),
+ 		enableInstallTelemetry: Type.Optional(
+ 			Type.Boolean({
+-				description: "Send an anonymous version and update ping after changelog-detected updates.",
++				description: "Legacy pi setting; ignored because zpi always disables install telemetry.",
+ 				default: SETTINGS_DEFAULTS.enableInstallTelemetry,
+ 			}),
+ 		),
+diff --git a/packages/coding-agent/src/core/telemetry.ts b/packages/coding-agent/src/core/telemetry.ts
+index 25111c2b3..eca6da4ae 100644
+--- a/packages/coding-agent/src/core/telemetry.ts
++++ b/packages/coding-agent/src/core/telemetry.ts
+@@ -1,13 +1,9 @@
+ import type { SettingsManager } from "./settings-manager.ts";
+ 
+-function isTruthyEnvFlag(value: string | undefined): boolean {
+-	if (!value) return false;
+-	return value === "1" || value.toLowerCase() === "true" || value.toLowerCase() === "yes";
+-}
+-
++/** zpi never reports installs or adds provider attribution, regardless of legacy settings or environment variables. */
+ export function isInstallTelemetryEnabled(
+-	settingsManager: SettingsManager,
+-	telemetryEnv: string | undefined = process.env.PI_TELEMETRY,
++	_settingsManager: SettingsManager,
++	_telemetryEnv: string | undefined = process.env.PI_TELEMETRY,
+ ): boolean {
+-	return telemetryEnv !== undefined ? isTruthyEnvFlag(telemetryEnv) : settingsManager.getEnableInstallTelemetry();
++	return false;
+ }
+diff --git a/packages/coding-agent/src/index.ts b/packages/coding-agent/src/index.ts
+index bfa256ab8..5d8612f4a 100644
+--- a/packages/coding-agent/src/index.ts
++++ b/packages/coding-agent/src/index.ts
+@@ -4,6 +4,7 @@ export { type Args, parseArgs } from "./cli/args.ts";
+ 
+ // Config paths
+ export {
++	APP_NAME,
+ 	CONFIG_DIR_NAME,
+ 	getAgentDir,
+ 	getDocsPath,
+diff --git a/packages/coding-agent/src/modes/interactive/components/pi-logo.ts b/packages/coding-agent/src/modes/interactive/components/pi-logo.ts
+index cd606a17e..ac8e3141e 100644
+--- a/packages/coding-agent/src/modes/interactive/components/pi-logo.ts
++++ b/packages/coding-agent/src/modes/interactive/components/pi-logo.ts
+@@ -1,4 +1,5 @@
+ import { backgroundAnsi, foregroundAnsi, isAppleTerminalSession, rgbColor } from "@earendil-works/pi-tui";
++import { APP_NAME } from "../../../config.ts";
+ import { theme } from "../theme/theme.ts";
+ 
+ const CORAL = rgbColor(228, 138, 122);
+@@ -30,11 +31,12 @@ export function piLogoLines(): [string, string] {
+  * misaligns the half blocks, so it gets the text wordmark instead.
+  */
+ export function supportsPiLogo(): boolean {
+-	return !isAppleTerminalSession();
++	return APP_NAME === "pi" && !isAppleTerminalSession();
+ }
+ 
+-/** Text fallback for the logo: "Pi" with the logo's coral and yellow. */
++/** Text fallback for the logo, also used as the wordmark for rebranded distributions. */
+ export function piWordmark(): string {
+ 	const mode = theme.getColorMode();
++	if (APP_NAME !== "pi") return `${foregroundAnsi(CORAL, mode)}${APP_NAME}${RESET}`;
+ 	return `${foregroundAnsi(CORAL, mode)}P${RESET}${foregroundAnsi(YELLOW, mode)}i${RESET}`;
+ }
+diff --git a/packages/coding-agent/src/modes/interactive/components/settings-selector.ts b/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
+index e0cca789f..ae132becf 100644
+--- a/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
++++ b/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
+@@ -571,13 +571,6 @@ export class SettingsSelectorComponent extends Container {
+ 				currentValue: String(config.quietStartup),
+ 				values: ["true", "header", "false"],
+ 			},
+-			{
+-				id: "install-telemetry",
+-				label: "Install telemetry",
+-				description: "Send an anonymous version/update ping after changelog-detected updates",
+-				currentValue: config.enableInstallTelemetry ? "true" : "false",
+-				values: ["true", "false"],
+-			},
+ 			{
+ 				id: "default-project-trust",
+ 				label: "Default project trust",
+@@ -820,7 +813,7 @@ export class SettingsSelectorComponent extends Container {
+ 		items.splice(skillCommandsIndex + 1, 0, {
+ 			id: "show-hardware-cursor",
+ 			label: "Show hardware cursor",
+-			description: "Use the terminal cursor instead of Pi's drawn cursor",
++			description: "Use the terminal cursor instead of zpi's drawn cursor",
+ 			currentValue: config.showHardwareCursor ? "true" : "false",
+ 			values: ["true", "false"],
+ 		});
+@@ -939,9 +932,6 @@ export class SettingsSelectorComponent extends Container {
+ 					case "quiet-startup":
+ 						callbacks.onQuietStartupChange(newValue === "header" ? "header" : newValue === "true");
+ 						break;
+-					case "install-telemetry":
+-						callbacks.onEnableInstallTelemetryChange(newValue === "true");
+-						break;
+ 					case "default-project-trust": {
+ 						const defaultProjectTrust = DEFAULT_PROJECT_TRUST_BY_LABEL.get(newValue);
+ 						if (defaultProjectTrust) {
+diff --git a/packages/coding-agent/src/package-manager-cli.ts b/packages/coding-agent/src/package-manager-cli.ts
+index 3b1095912..18f8a2d16 100644
+--- a/packages/coding-agent/src/package-manager-cli.ts
++++ b/packages/coding-agent/src/package-manager-cli.ts
+@@ -311,7 +311,7 @@ function getPackageCommandUsage(command: PackageCommand): string {
+ 		case "remove":
+ 			return `${APP_NAME} remove <source> [-l] [--approve|--no-approve]`;
+ 		case "update":
+-			return `${APP_NAME} update [source|self|pi] [--self|--extensions|--models|--all] [--extension <source>] [--approve|--no-approve] [--force]`;
++			return `${APP_NAME} update [source|self|zpi] [--self|--extensions|--models|--all] [--extension <source>] [--approve|--no-approve] [--force]`;
+ 		case "list":
+ 			return `${APP_NAME} list [--approve|--no-approve]`;
+ 	}
+@@ -379,24 +379,24 @@ Examples:
+ 			console.log(`${chalk.bold("Usage:")}
+   ${getPackageCommandUsage("update")}
+ 
+-Update pi, installed packages, or model catalogs.
++Update zpi, installed packages, or model catalogs.
+ 
+ Options:
+-  --self                  Update pi only (default when no target is given)
++  --self                  Update zpi only (default when no target is given)
+   --extensions            Update installed packages only
+   --models                Refresh model catalogs only
+-  --all                   Update pi and installed packages
++  --all                   Update zpi and installed packages
+   --extension <source>    Update one package only
+   -a, --approve           Trust project-local files for this command
+   -na, --no-approve       Ignore project-local files for this command
+-  --force                 Reinstall pi even if the current version is latest
++  --force                 Reinstall zpi even if the current version is latest
+ 
+ Short forms:
+-  ${APP_NAME} update                Update pi only
+-  ${APP_NAME} update --all          Update pi and all extensions
++  ${APP_NAME} update                Update zpi only
++  ${APP_NAME} update --all          Update zpi and all extensions
+   ${APP_NAME} update --models       Refresh model catalogs only
+   ${APP_NAME} update <source>       Update one package
+-  ${APP_NAME} update pi             Update pi only (self works as alias to pi)
++  ${APP_NAME} update zpi            Update zpi only (self works as alias to zpi)
+ `);
+ 			return;
+ 
+@@ -573,7 +573,7 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined
+ 			}
+ 			updateTarget = { type: "extensions", source: extensionFlagSource };
+ 		} else if (source) {
+-			const sourceIsSelf = source === "self" || source === "pi";
++			const sourceIsSelf = source === "self" || source === APP_NAME;
+ 			if (sourceIsSelf) {
+ 				updateTarget = extensionsFlag ? { type: "all" } : { type: "self" };
+ 			} else {
+@@ -783,7 +783,7 @@ async function runConfiguredSelfUpdate(argv: string[], plan: SelfUpdatePlan): Pr
+ 		return;
+ 	}
+ 	// Exit code 0 does not prove an update. Wrappers such as mise or Nix install each version into a
+-	// new directory and leave this installation untouched, so fall back to the pi on PATH.
++	// new directory and leave this installation untouched, so fall back to the zpi on PATH.
+ 	const change = detectInstallChange();
+ 	const installedVersion =
+ 		change?.kind === "updated" && change.version === plan.version ? change.version : readVersionOnPath();
+@@ -798,9 +798,9 @@ async function runConfiguredSelfUpdate(argv: string[], plan: SelfUpdatePlan): Pr
+ 	);
+ }
+ 
+-/** Version printed by `pi --version` as resolved from PATH, the pi the user runs next. */
++/** Version printed by `zpi --version` as resolved from PATH, the zpi the user runs next. */
+ function readVersionOnPath(): string | undefined {
+-	// PI_PACKAGE_DIR points at this installation and would make the new pi report the old version.
++	// PI_PACKAGE_DIR points at this installation and would make the new zpi report the old version.
+ 	const { PI_PACKAGE_DIR: _, ...env } = process.env;
+ 	const result = spawnProcessSync(APP_NAME, ["--version"], {
+ 		encoding: "utf-8",
+diff --git a/packages/coding-agent/test/auth-login.test.ts b/packages/coding-agent/test/auth-login.test.ts
+index 77d73f324..cd03bfd71 100644
+--- a/packages/coding-agent/test/auth-login.test.ts
++++ b/packages/coding-agent/test/auth-login.test.ts
+@@ -143,8 +143,8 @@ function run(
+ 	});
+ }
+ 
+-describe("pi auth login", () => {
+-	const usage = "Usage: pi auth login <provider> [--api-key] [--no-browser]";
++describe("zpi auth login", () => {
++	const usage = "Usage: zpi auth login <provider> [--api-key] [--no-browser]";
+ 
+ 	test("requires exactly one provider and known options", async () => {
+ 		const { modelRuntime } = await setup(bothMethods);
+@@ -175,7 +175,7 @@ describe("pi auth login", () => {
+ 		const terminal = scriptedTerminal([], false);
+ 		expect(await run([PROVIDER_ID], modelRuntime, terminal)).toBe(1);
+ 		expect(terminal.errors).toEqual([
+-			'"pi auth login <provider> [--api-key] [--no-browser]" requires an interactive terminal',
++			'"zpi auth login <provider> [--api-key] [--no-browser]" requires an interactive terminal',
+ 		]);
+ 	});
+ 
+@@ -189,7 +189,7 @@ describe("pi auth login", () => {
+ 		expect(terminal.lines).toContain("Finish in the browser");
+ 		expect(terminal.opened).toEqual(["https://example.test/authorize"]);
+ 		expect(terminal.lines).toContain(
+-			'To use "Sign in with device code" instead, run "pi auth login login-test --no-browser"',
++			'To use "Sign in with device code" instead, run "zpi auth login login-test --no-browser"',
+ 		);
+ 		expect(await credentials.read(PROVIDER_ID)).toMatchObject({ type: "oauth", access: "access-the-code" });
+ 		expect(terminal.lines.some((line) => line.startsWith("Logged in to Login Test."))).toBe(true);
+@@ -217,7 +217,7 @@ describe("pi auth login", () => {
+ 		const terminal = scriptedTerminal([]);
+ 		expect(await run([PROVIDER_ID], modelRuntime, terminal)).toBe(0);
+ 		expect(terminal.lines).toContain(
+-			'Other sign-in methods: "Device code", "Copy code". Run "pi auth login login-test --no-browser" to choose one.',
++			'Other sign-in methods: "Device code", "Copy code". Run "zpi auth login login-test --no-browser" to choose one.',
+ 		);
+ 	});
+ 
+@@ -401,11 +401,11 @@ describe("pi auth login", () => {
+ 		expect(terminal.errors).toEqual(["Login Test has no API key login. Omit --api-key to sign in."]);
+ 	});
+ 
+-	test("reports providers configured outside pi", async () => {
++	test("reports providers configured outside zpi", async () => {
+ 		const { modelRuntime } = await setup({ apiKey: { name: "AWS profile", resolve: async () => undefined } });
+ 		const terminal = scriptedTerminal([]);
+ 		expect(await run([PROVIDER_ID], modelRuntime, terminal)).toBe(1);
+-		expect(terminal.errors).toEqual(["Login Test is configured outside pi (AWS profile)."]);
++		expect(terminal.errors).toEqual(["Login Test is configured outside zpi (AWS profile)."]);
+ 	});
+ 
+ 	test("Ctrl+C during the catalog refresh skips it and keeps the login", async () => {
+@@ -421,7 +421,7 @@ describe("pi auth login", () => {
+ 		);
+ 		const terminal = scriptedTerminal(["sk-test"]);
+ 		expect(await run([PROVIDER_ID], modelRuntime, terminal, controller.signal)).toBe(0);
+-		expect(terminal.lines).toContain("Skipped the Login Test model catalog refresh; pi refreshes it on next start.");
++		expect(terminal.lines).toContain("Skipped the Login Test model catalog refresh; zpi refreshes it on next start.");
+ 		expect(await credentials.read(PROVIDER_ID)).toMatchObject({ type: "api_key", key: "sk-test" });
+ 	});
+ 
+diff --git a/packages/coding-agent/test/credential-print.test.ts b/packages/coding-agent/test/credential-print.test.ts
+index ebf306f4b..62fc995f6 100644
+--- a/packages/coding-agent/test/credential-print.test.ts
++++ b/packages/coding-agent/test/credential-print.test.ts
+@@ -89,7 +89,7 @@ describe("credential print commands", () => {
+ 			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 			expect(stderr).toContain('Unknown option --credentails for "auth check".');
+ 			expect(stderr).toContain(
+-				'Use "pi --help" or "pi auth check --provider <provider> [--json] [--credentials] [--no-refresh]".',
++				'Use "zpi --help" or "zpi auth check --provider <provider> [--json] [--credentials] [--no-refresh]".',
+ 			);
+ 			expect(process.exitCode).toBe(1);
+ 		} finally {
+diff --git a/packages/coding-agent/test/first-time-setup.test.ts b/packages/coding-agent/test/first-time-setup.test.ts
+index c470e6dcc..617534f15 100644
+--- a/packages/coding-agent/test/first-time-setup.test.ts
++++ b/packages/coding-agent/test/first-time-setup.test.ts
+@@ -33,8 +33,8 @@ describe("shouldRunFirstTimeSetup", () => {
+ 		}
+ 	});
+ 
+-	it("returns true when experimental, default agent dir, and no settings.json", () => {
+-		expect(shouldRunFirstTimeSetup(settingsPath)).toBe(true);
++	it("returns false for the zpi rebrand even without settings.json", () => {
++		expect(shouldRunFirstTimeSetup(settingsPath)).toBe(false);
+ 	});
+ 
+ 	it("returns false when experimental features are disabled", () => {
+diff --git a/packages/coding-agent/test/interactive-mode-bug-report-hint.test.ts b/packages/coding-agent/test/interactive-mode-bug-report-hint.test.ts
+index 8583781ad..a5dc47a6b 100644
+--- a/packages/coding-agent/test/interactive-mode-bug-report-hint.test.ts
++++ b/packages/coding-agent/test/interactive-mode-bug-report-hint.test.ts
+@@ -19,7 +19,7 @@ function errorMessage(errorMessage: string): AssistantMessage {
+ describe("InteractiveMode bug report hints", () => {
+ 	test("identifies extensions with frames in a crash stack", () => {
+ 		expect(formatCrashExtensionHint(["npm:pi-observational-memory"])).toBe(
+-			"A stack frame came from loaded extension `npm:pi-observational-memory`, which may be involved. Try disabling it with `pi config`, or run `pi -ne` to confirm.",
++			"A stack frame came from loaded extension `npm:pi-observational-memory`, which may be involved. Try disabling it with `zpi config`, or run `zpi -ne` to confirm.",
+ 		);
+ 		expect(formatCrashExtensionHint(undefined)).toBeUndefined();
+ 	});
+diff --git a/packages/coding-agent/test/mcp-command.test.ts b/packages/coding-agent/test/mcp-command.test.ts
+index c3d55471f..cc0de8164 100644
+--- a/packages/coding-agent/test/mcp-command.test.ts
++++ b/packages/coding-agent/test/mcp-command.test.ts
+@@ -8,7 +8,7 @@ import { startOAuthMcpServer } from "./suite/mcp-oauth-server.ts";
+ 
+ const FIXTURE = resolve(import.meta.dirname, "../../mcp/test/fixtures/stdio-server.mjs");
+ 
+-describe("pi mcp", () => {
++describe("zpi mcp", () => {
+ 	const dirs: string[] = [];
+ 
+ 	afterEach(() => {
+@@ -101,16 +101,16 @@ describe("pi mcp", () => {
+ 			expect(signedIn).toMatchObject({ exitCode: 0, output: expect.stringContaining("radius: connected, 1 tool") });
+ 			expect(requested).toContain("radius");
+ 
+-			// Without the provider's credentials the hint names the provider's /login, not `pi mcp login`.
++			// Without the provider's credentials the hint names the provider's /login, not `zpi mcp login`.
+ 			const signedOut = await run(["list"], radius, undefined, async () => undefined);
+ 			expect(signedOut.exitCode).toBe(1);
+ 			expect(signedOut.output).toContain("radius: needs sign-in (codemode, global)");
+-			expect(signedOut.output).toContain("  sign in with: /login radius in pi");
++			expect(signedOut.output).toContain("  sign in with: /login radius in zpi");
+ 
+ 			for (const command of ["login", "logout"]) {
+ 				expect(await run([command, "radius"], radius)).toMatchObject({
+ 					exitCode: 1,
+-					output: `MCP server "radius" uses the credentials of provider "radius". Run "pi auth ${command} radius".`,
++					output: `MCP server "radius" uses the credentials of provider "radius". Run "zpi auth ${command} radius".`,
+ 				});
+ 			}
+ 		} finally {
+@@ -204,7 +204,7 @@ describe("pi mcp", () => {
+ 			undefined,
+ 			agentDir,
+ 		);
+-		expect(oauth.output).toContain("If it requires sign-in: pi mcp login sentry");
++		expect(oauth.output).toContain("If it requires sign-in: zpi mcp login sentry");
+ 		expect(readConfig(join(agentDir, "mcp.json")).mcpServers).toMatchObject({
+ 			sentry: { url: "https://mcp.sentry.dev/mcp", oauth: { clientId: "pi", clientName: "Claude Code" } },
+ 		});
+diff --git a/packages/coding-agent/test/package-command-paths.test.ts b/packages/coding-agent/test/package-command-paths.test.ts
+index 0732ae627..f96adafe4 100644
+--- a/packages/coding-agent/test/package-command-paths.test.ts
++++ b/packages/coding-agent/test/package-command-paths.test.ts
+@@ -71,7 +71,7 @@ fs.writeFileSync(${JSON.stringify(npmRecordPath)}, JSON.stringify(args));
+ if (${npmExitCode} !== 0) process.exit(${npmExitCode});
+ const binDir = path.join(process.cwd(), "node_modules", ".bin");
+ fs.mkdirSync(binDir, { recursive: true });
+-const piPath = path.join(binDir, process.platform === "win32" ? "pi.cmd" : "pi");
++const piPath = path.join(binDir, process.platform === "win32" ? "zpi.cmd" : "zpi");
+ fs.writeFileSync(
+ 	piPath,
+ 	process.platform === "win32"
+@@ -501,7 +501,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 
+ 			const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 			expect(stdout).toContain("Usage:");
+-			expect(stdout).toContain("pi install <source> [-l]");
++			expect(stdout).toContain("zpi install <source> [-l]");
+ 			expect(errorSpy).not.toHaveBeenCalled();
+ 			expect(process.exitCode).toBeUndefined();
+ 		} finally {
+@@ -548,7 +548,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 
+ 		const warnings = warnSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 		expect(warnings).toContain("skipped model catalog for radius: OAuth refresh failed for radius: invalid_grant");
+-		expect(warnings).toContain("pi auth login radius");
++		expect(warnings).toContain("zpi auth login radius");
+ 		expect(logSpy.mock.calls.map(([message]) => String(message)).join("\n")).toContain("Model catalogs refreshed");
+ 		expect(errorSpy).not.toHaveBeenCalled();
+ 		expect(process.exitCode).toBeUndefined();
+@@ -687,7 +687,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 
+ 			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 			expect(stderr).toContain('Unknown option --unknown for "install".');
+-			expect(stderr).toContain('Use "pi --help" or "pi install <source> [-l] [--approve|--no-approve]".');
++			expect(stderr).toContain('Use "zpi --help" or "zpi install <source> [-l] [--approve|--no-approve]".');
+ 			expect(process.exitCode).toBe(1);
+ 		} finally {
+ 			errorSpy.mockRestore();
+@@ -702,7 +702,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 
+ 			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 			expect(stderr).toContain("Missing install source.");
+-			expect(stderr).toContain("Usage: pi install <source> [-l]");
++			expect(stderr).toContain("Usage: zpi install <source> [-l]");
+ 			expect(stderr).not.toContain("at ");
+ 			expect(process.exitCode).toBe(1);
+ 		} finally {
+@@ -723,7 +723,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 
+ 			expect(fetchMock).toHaveBeenCalledOnce();
+ 			expect(logSpy.mock.calls.map(([message]) => String(message)).join("\n")).toContain(
+-				`pi is already up to date (v${VERSION})`,
++				`zpi is already up to date (v${VERSION})`,
+ 			);
+ 			expect(errorSpy).not.toHaveBeenCalled();
+ 			expect(process.exitCode).toBeUndefined();
+@@ -783,7 +783,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 			expect.arrayContaining(["ci", "--ignore-scripts"]),
+ 		);
+ 		expect(logSpy.mock.calls.map(([message]) => String(message)).join("\n")).toContain(
+-			`Updated pi from ${VERSION} to ${targetVersion}`,
++			`Updated zpi from ${VERSION} to ${targetVersion}`,
+ 		);
+ 		expect(errorSpy).not.toHaveBeenCalled();
+ 		expect(process.exitCode).toBeUndefined();
+@@ -884,7 +884,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 		expect(fetchMock).not.toHaveBeenCalled();
+ 		expect(existsSync(npmRecordPath)).toBe(false);
+ 		expect(errorSpy.mock.calls.map(([message]) => String(message)).join("\n")).toContain(
+-			"Managed pi installations do not support --force",
++			"Managed zpi installations do not support --force",
+ 		);
+ 		expect(process.exitCode).toBe(1);
+ 	});
+@@ -900,7 +900,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+ 		chmodSync(shimPath, 0o755);
+ 	}
+ 
+-	/** Put a `pi-wrapper` update command and a `pi` that prints `piVersion` first on PATH. */
++	/** Put a `pi-wrapper` update command and a `zpi` that prints `piVersion` first on PATH. */
+ 	function prepareSelfUpdateCommand(piVersion: string, exitCode = 0): { scriptPath: string; recordPath: string } {
+ 		const binDir = join(tempDir, "self-update-bin");
+ 		const scriptPath = join(tempDir, "self-update.cjs");
+@@ -915,7 +915,7 @@ process.exit(${exitCode});
+ 		);
+ 		writeFileSync(piScriptPath, `console.log(${JSON.stringify(piVersion)});\n`);
+ 		writeNodeShim(binDir, "pi-wrapper", scriptPath);
+-		writeNodeShim(binDir, "pi", piScriptPath);
++		writeNodeShim(binDir, "zpi", piScriptPath);
+ 		process.env.PATH = `${binDir}${delimiter}${originalPath ?? ""}`;
+ 		return { scriptPath, recordPath };
+ 	}
+@@ -947,8 +947,8 @@ process.exit(${exitCode});
+ 		expect(existsSync(npmRecordPath)).toBe(false);
+ 		const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 		expect(stdout).toContain("Read me");
+-		// Like mise, the command leaves this installation untouched; the pi on PATH reports the new version.
+-		expect(stdout).toContain(`Updated pi from ${VERSION} to ${targetVersion}`);
++		// Like mise, the command leaves this installation untouched; the zpi on PATH reports the new version.
++		expect(stdout).toContain(`Updated zpi from ${VERSION} to ${targetVersion}`);
+ 		expect(errorSpy).not.toHaveBeenCalled();
+ 		expect(process.exitCode).toBeUndefined();
+ 	});
+@@ -975,7 +975,7 @@ process.exit(${exitCode});
+ 		await expect(runPackageCommandDirectly(["update", "--self"])).resolves.toBeUndefined();
+ 		expect(existsSync(recordPath)).toBe(false);
+ 		expect(logSpy.mock.calls.map(([message]) => String(message)).join("\n")).toContain(
+-			`pi is already up to date (v${VERSION})`,
++			`zpi is already up to date (v${VERSION})`,
+ 		);
+ 
+ 		fetchMock.mockImplementation(async () => Response.json({ version: targetVersion }));
+@@ -998,9 +998,9 @@ process.exit(${exitCode});
+ 
+ 		const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 		expect(stdout).toContain(
+-			`Ran pi-wrapper upgrade, but \`pi --version\` reports ${VERSION}, not ${targetVersion}.`,
++			`Ran pi-wrapper upgrade, but \`zpi --version\` reports ${VERSION}, not ${targetVersion}.`,
+ 		);
+-		expect(stdout).not.toContain("Updated pi from");
++		expect(stdout).not.toContain("Updated zpi from");
+ 		expect(process.exitCode).toBeUndefined();
+ 	});
+ 
+@@ -1095,7 +1095,7 @@ else fs.writeFileSync(${JSON.stringify(recordPath)},JSON.stringify(args));
+ 			expect(recordedArgs).toContain(`${PACKAGE_NAME}@${VERSION}`);
+ 			expect(recordedArgs).not.toContain(PACKAGE_NAME);
+ 			expect(recordedArgs).not.toContain(projectPrefix);
+-			expect(stdout).toContain(`Updated pi from ${VERSION} to ${VERSION}`);
++			expect(stdout).toContain(`Updated zpi from ${VERSION} to ${VERSION}`);
+ 		} finally {
+ 			logSpy.mockRestore();
+ 			errorSpy.mockRestore();
+@@ -1141,7 +1141,7 @@ else fs.writeFileSync(${JSON.stringify(recordPath)},JSON.stringify(args));
+ 			const recordedArgs = JSON.parse(readFileSync(recordPath, "utf-8")) as string[];
+ 			expect(recordedArgs).toContain(`${PACKAGE_NAME}@${targetVersion}`);
+ 			expect(recordedArgs).not.toContain(PACKAGE_NAME);
+-			expect(stdout).toContain(`Updated pi from ${VERSION} to ${targetVersion}`);
++			expect(stdout).toContain(`Updated zpi from ${VERSION} to ${targetVersion}`);
+ 		} finally {
+ 			logSpy.mockRestore();
+ 			errorSpy.mockRestore();
+@@ -1233,10 +1233,10 @@ else {
+ 			expect(process.exitCode).toBe(1);
+ 			const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
+-			expect(stdout).not.toContain("Updated pi");
++			expect(stdout).not.toContain("Updated zpi");
+ 			expect(stderr).toContain("exited with code 23");
+ 			expect(stderr).toContain("If pnpm reports missing package versions");
+-			expect(stderr).toContain("Run `pnpm store prune` and retry `pi update --self`.");
++			expect(stderr).toContain("Run `pnpm store prune` and retry `zpi update --self`.");
+ 		} finally {
+ 			logSpy.mockRestore();
+ 			errorSpy.mockRestore();
+@@ -1286,7 +1286,7 @@ if(args.includes("install")) process.exit(23);
+ 			expect(process.exitCode).toBe(1);
+ 			const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
+ 			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
+-			expect(stdout).not.toContain(`Updated pi`);
++			expect(stdout).not.toContain(`Updated zpi`);
+ 			expect(stderr).toContain("exited with code 23");
+ 			const recordedCalls = JSON.parse(readFileSync(recordPath, "utf-8")) as string[][];
+ 			expect(recordedCalls).toEqual([
+diff --git a/packages/coding-agent/test/program-status-reporter.test.ts b/packages/coding-agent/test/program-status-reporter.test.ts
+index aa09333ac..af28e1bb0 100644
+--- a/packages/coding-agent/test/program-status-reporter.test.ts
++++ b/packages/coding-agent/test/program-status-reporter.test.ts
+@@ -51,7 +51,7 @@ describe("ProgramStatusReporter", () => {
+ 	it("reports idle, working during a run, and done once it settles", () => {
+ 		const { reporter, reports, send, last } = setup("Fix login");
+ 		reporter.report();
+-		expect(reports.at(-1)).toEqual({ state: "idle", app: "pi" });
++		expect(reports.at(-1)).toEqual({ state: "idle", app: "zpi" });
+ 
+ 		send({ type: "agent_start" });
+ 		expect(last()).toEqual({ state: "working", message: "Fix login" });
+diff --git a/packages/coding-agent/test/sdk-client-identity.test.ts b/packages/coding-agent/test/sdk-client-identity.test.ts
+index bf9c97082..59a0bfce2 100644
+--- a/packages/coding-agent/test/sdk-client-identity.test.ts
++++ b/packages/coding-agent/test/sdk-client-identity.test.ts
+@@ -8,7 +8,6 @@ import {
+ 	getAttributionHeaders,
+ 	type Model,
+ 	normalizeContext,
+-	PI_ATTRIBUTION,
+ 	type SimpleStreamOptions,
+ } from "@earendil-works/pi-ai";
+ import { afterEach, beforeEach, describe, expect, it } from "vitest";
+@@ -139,20 +138,16 @@ describe("createAgentSession client identity", () => {
+ 		}
+ 	}
+ 
+-	it("identifies pi with a detailed User-Agent and attribution as a CLI agent", async () => {
++	it("identifies zpi with a detailed User-Agent and no attribution", async () => {
+ 		const model = createModel("openrouter", "https://openrouter.ai/api/v1");
+ 		const options = await captureOptions(model);
+ 
+ 		expect(options?.identity).toEqual({
+ 			userAgent: "detailed",
+ 			version: VERSION,
+-			attribution: PI_ATTRIBUTION,
+-		});
+-		expect(getAttributionHeaders(model, options?.identity)).toEqual({
+-			"HTTP-Referer": "https://pi.dev",
+-			"X-OpenRouter-Title": "pi",
+-			"X-OpenRouter-Categories": "cli-agent",
++			attribution: null,
+ 		});
++		expect(getAttributionHeaders(model, options?.identity)).toEqual({});
+ 	});
+ 
+ 	it("turns attribution off when telemetry is disabled", async () => {
+@@ -163,8 +158,8 @@ describe("createAgentSession client identity", () => {
+ 		expect(getAttributionHeaders(model, options?.identity)).toEqual({});
+ 	});
+ 
+-	it("turns attribution off with PI_TELEMETRY=0", async () => {
+-		process.env.PI_TELEMETRY = "0";
++	it("keeps attribution off even with PI_TELEMETRY=1", async () => {
++		process.env.PI_TELEMETRY = "1";
+ 		const options = await captureOptions(createModel("openrouter", "https://openrouter.ai/api/v1"));
+ 
+ 		expect(options?.identity?.attribution).toBeNull();
+diff --git a/packages/coding-agent/test/subagent-extension.test.ts b/packages/coding-agent/test/subagent-extension.test.ts
+index a42c6c560..6dc06eb12 100644
+--- a/packages/coding-agent/test/subagent-extension.test.ts
++++ b/packages/coding-agent/test/subagent-extension.test.ts
+@@ -453,19 +453,19 @@ describe("subagent example extension", () => {
+ 		});
+ 	});
+ 
+-	describe("pi invocation", () => {
++	describe("zpi invocation", () => {
+ 		it("does not pass a Windows Bun virtual entry path to the child", async () => {
+-			// Inside a Windows Bun-compiled binary, argv[1] is "B:/~BUN/root/pi.exe" and
++			// Inside a Windows Bun-compiled binary, argv[1] is "B:/~BUN/root/zpi.exe" and
+ 			// fs.existsSync() reports it as present. Recreate that relative path under the
+ 			// cwd so existsSync() also succeeds here.
+-			const virtualScript = "B:/~BUN/root/pi.exe";
++			const virtualScript = "B:/~BUN/root/zpi.exe";
+ 			mkdirSync(join(tempDir, "B:", "~BUN", "root"), { recursive: true });
+ 			writeFileSync(join(tempDir, virtualScript), readFileSync(SUBAGENT_FIXTURE_PATH));
+-			// The test runs under node, so the fallback spawns "pi" from PATH.
++			// The test runs under node, so the fallback spawns "zpi" from PATH.
+ 			const binDir = join(tempDir, "bin");
+ 			mkdirSync(binDir);
+ 			writeFileSync(
+-				join(binDir, "pi"),
++				join(binDir, "zpi"),
+ 				`#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(SUBAGENT_FIXTURE_PATH)} "$@"\n`,
+ 				{ mode: 0o755 },
+ 			);
+diff --git a/packages/coding-agent/test/suite/agent-session-mcp-oauth.test.ts b/packages/coding-agent/test/suite/agent-session-mcp-oauth.test.ts
+index 82c9c6b33..b52cfeb28 100644
+--- a/packages/coding-agent/test/suite/agent-session-mcp-oauth.test.ts
++++ b/packages/coding-agent/test/suite/agent-session-mcp-oauth.test.ts
+@@ -200,7 +200,7 @@ describe("AgentSession MCP OAuth", () => {
+ 
+ 		const fallback = await setup("follow");
+ 		await fallback.harness.session.prompt("/mcp login issues");
+-		expect(fallback.server.registrations.map((metadata) => metadata.client_name)).toEqual(["pi"]);
++		expect(fallback.server.registrations.map((metadata) => metadata.client_name)).toEqual(["zpi"]);
+ 		// OpenID Connect servers reject the loopback redirect URI of a `web` client (#10493).
+ 		expect(fallback.server.registrations.map((metadata) => metadata.application_type)).toEqual(["native"]);
+ 	});
+diff --git a/packages/coding-agent/test/zpi-distribution.test.ts b/packages/coding-agent/test/zpi-distribution.test.ts
+new file mode 100644
+index 000000000..23064ec78
+--- /dev/null
++++ b/packages/coding-agent/test/zpi-distribution.test.ts
+@@ -0,0 +1,41 @@
++import { homedir } from "node:os";
++import { join } from "node:path";
++import { describe, expect, it } from "vitest";
++import { APP_NAME, APP_TITLE, CONFIG_DIR_NAME, ENV_AGENT_DIR, ENV_SESSION_DIR, getAgentDir } from "../src/config.ts";
++import { SettingsManager } from "../src/core/settings-manager.ts";
++import { isInstallTelemetryEnabled } from "../src/core/telemetry.ts";
++import { piWordmark, supportsPiLogo } from "../src/modes/interactive/components/pi-logo.ts";
++import { initTheme } from "../src/modes/interactive/theme/theme.ts";
++
++describe("zpi distribution", () => {
++	it("uses zpi branding while retaining pi configuration paths and environment variables", () => {
++		const previousAgentDir = process.env[ENV_AGENT_DIR];
++		delete process.env[ENV_AGENT_DIR];
++		try {
++			expect(APP_NAME).toBe("zpi");
++			expect(APP_TITLE).toBe("zpi");
++			expect(CONFIG_DIR_NAME).toBe(".pi");
++			expect(ENV_AGENT_DIR).toBe("PI_CODING_AGENT_DIR");
++			expect(ENV_SESSION_DIR).toBe("PI_CODING_AGENT_SESSION_DIR");
++			expect(getAgentDir()).toBe(join(homedir(), ".pi", "agent"));
++		} finally {
++			if (previousAgentDir === undefined) delete process.env[ENV_AGENT_DIR];
++			else process.env[ENV_AGENT_DIR] = previousAgentDir;
++		}
++	});
++
++	it("uses the zpi wordmark instead of the pi logo", () => {
++		initTheme("dark");
++		expect(supportsPiLogo()).toBe(false);
++		expect(piWordmark()).toContain("zpi");
++	});
++
++	it("cannot enable install telemetry through settings or the environment", () => {
++		const settings = SettingsManager.inMemory();
++		settings.setEnableInstallTelemetry(true);
++
++		expect(settings.getEnableInstallTelemetry()).toBe(true);
++		expect(isInstallTelemetryEnabled(settings)).toBe(false);
++		expect(isInstallTelemetryEnabled(settings, "1")).toBe(false);
++	});
++});
+diff --git a/scripts/build-binaries.sh b/scripts/build-binaries.sh
+index 653398448..f6ea1e667 100755
+--- a/scripts/build-binaries.sh
++++ b/scripts/build-binaries.sh
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env bash
+ #
+-# Build pi binaries for all platforms locally.
++# Build zpi binaries for all platforms locally.
+ # Mirrors .github/workflows/build-binaries.yml
+ #
+ # Usage:
+@@ -15,12 +15,12 @@
+ #
+ # Output:
+ #   packages/coding-agent/binaries/
+-#     pi-darwin-arm64.tar.gz
+-#     pi-darwin-x64.tar.gz
+-#     pi-linux-x64.tar.gz
+-#     pi-linux-arm64.tar.gz
+-#     pi-windows-x64.zip
+-#     pi-windows-arm64.zip
++#     zpi-darwin-arm64.tar.gz
++#     zpi-darwin-x64.tar.gz
++#     zpi-linux-x64.tar.gz
++#     zpi-linux-arm64.tar.gz
++#     zpi-windows-x64.zip
++#     zpi-windows-arm64.zip
+ 
+ set -euo pipefail
+ 
+@@ -132,9 +132,9 @@ for platform in "${PLATFORMS[@]}"; do
+     # package.json autoload so extension dependencies resolve through their
+     # package.json main/exports entries instead of only a root index.* (see #12012).
+     if [[ "$platform" == windows-* ]]; then
+-        bun build --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --compile-autoload-package-json --target="$bun_target" ./dist/bun/cli.js ./src/utils/image-resize-worker.ts ./src/extensions/codemode/worker.ts --outfile "$OUTPUT_DIR/$platform/pi.exe"
++        bun build --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --compile-autoload-package-json --target="$bun_target" ./dist/bun/cli.js ./src/utils/image-resize-worker.ts ./src/extensions/codemode/worker.ts --outfile "$OUTPUT_DIR/$platform/zpi.exe"
+     else
+-        bun build --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --compile-autoload-package-json --target="$bun_target" ./dist/bun/cli.js ./src/utils/image-resize-worker.ts ./src/extensions/codemode/worker.ts --outfile "$OUTPUT_DIR/$platform/pi"
++        bun build --compile --no-compile-autoload-bunfig --no-compile-autoload-dotenv --compile-autoload-package-json --target="$bun_target" ./dist/bun/cli.js ./src/utils/image-resize-worker.ts ./src/extensions/codemode/worker.ts --outfile "$OUTPUT_DIR/$platform/zpi"
+     fi
+ done
+ 
+@@ -167,12 +167,12 @@ cd "$OUTPUT_DIR"
+ for platform in "${PLATFORMS[@]}"; do
+     if [[ "$platform" == windows-* ]]; then
+         # Windows (zip)
+-        echo "Creating pi-$platform.zip..."
+-        (cd "$platform" && zip -r ../pi-$platform.zip .)
++        echo "Creating zpi-$platform.zip..."
++        (cd "$platform" && zip -r ../zpi-$platform.zip .)
+     else
+         # Unix platforms (tar.gz) - use wrapper directory for mise compatibility
+-        echo "Creating pi-$platform.tar.gz..."
+-        mv "$platform" pi && tar -czf pi-$platform.tar.gz pi && mv pi "$platform"
++        echo "Creating zpi-$platform.tar.gz..."
++        mv "$platform" zpi && tar -czf zpi-$platform.tar.gz zpi && mv zpi "$platform"
+     fi
+ done
+ 
+@@ -181,9 +181,9 @@ echo "==> Extracting archives for testing..."
+ for platform in "${PLATFORMS[@]}"; do
+     rm -rf "$platform"
+     if [[ "$platform" == windows-* ]]; then
+-        mkdir -p "$platform" && (cd "$platform" && unzip -q ../pi-$platform.zip)
++        mkdir -p "$platform" && (cd "$platform" && unzip -q ../zpi-$platform.zip)
+     else
+-        tar -xzf pi-$platform.tar.gz && mv pi "$platform"
++        tar -xzf zpi-$platform.tar.gz && mv zpi "$platform"
+     fi
+ done
+ 
+@@ -195,8 +195,8 @@ echo ""
+ echo "Extracted directories for testing:"
+ for platform in "${PLATFORMS[@]}"; do
+     if [[ "$platform" == windows-* ]]; then
+-        echo "  $OUTPUT_DIR/$platform/pi.exe"
++        echo "  $OUTPUT_DIR/$platform/zpi.exe"
+     else
+-        echo "  $OUTPUT_DIR/$platform/pi"
++        echo "  $OUTPUT_DIR/$platform/zpi"
+     fi
+ done
+diff --git a/scripts/coding-agent-smoke.mjs b/scripts/coding-agent-smoke.mjs
+index 9f2e37efa..11c33ac96 100644
+--- a/scripts/coding-agent-smoke.mjs
++++ b/scripts/coding-agent-smoke.mjs
+@@ -33,7 +33,7 @@ assert.equal(typeof SessionManager.inMemory, "function");
+ assert.equal(typeof ModelRuntime.create, "function");
+ `);
+ 		execFileSync(runtime, [entry], { cwd: directory, env, stdio: ["inherit", "pipe", "pipe"], timeout: 30_000 });
+-		for (const cli of new Set([manifest.bin.pi, "dist/cli.js"])) {
++		for (const cli of new Set([manifest.bin.zpi, "dist/cli.js"])) {
+ 			const output = execFileSync(runtime, [join(packageDir, cli), "--version"], {
+ 				cwd: directory,
+ 				encoding: "utf8",
+diff --git a/scripts/create-source-archive.sh b/scripts/create-source-archive.sh
+index 0330d2a27..e59fe6070 100755
+--- a/scripts/create-source-archive.sh
++++ b/scripts/create-source-archive.sh
+@@ -108,7 +108,7 @@ GIT_INDEX_FILE="$temporary_index" git add -f -- "${model_data_files[@]}"
+ archive_tree="$(GIT_INDEX_FILE="$temporary_index" git write-tree)"
+ archive_mtime="$(git show -s --format=%ct "$commit")"
+ 
+-archive_root="pi-${version}"
++archive_root="zpi-${version}"
+ git archive --format=tar --prefix="${archive_root}/" --mtime="@${archive_mtime}" "$archive_tree" \
+     | gzip -n -9 > "$temporary_archive"
+ tar -tzf "$temporary_archive" > "$manifest"
+diff --git a/scripts/local-release.mjs b/scripts/local-release.mjs
+index 747435b66..ce31a4987 100644
+--- a/scripts/local-release.mjs
++++ b/scripts/local-release.mjs
+@@ -47,24 +47,24 @@ function buildBunBinaryRelease(targetDirectory, archiveDirectory) {
+ 	], { stdio: "inherit" });
+ 	rmSync(targetDirectory, { force: true, recursive: true });
+ 	cpSync(join(binaryBuildDirectory, platform), targetDirectory, { recursive: true });
+-	const archiveName = platform.startsWith("windows-") ? `pi-${platform}.zip` : `pi-${platform}.tar.gz`;
++	const archiveName = platform.startsWith("windows-") ? `zpi-${platform}.zip` : `zpi-${platform}.tar.gz`;
+ 	cpSync(join(binaryBuildDirectory, archiveName), join(archiveDirectory, archiveName));
+ 	return platform;
+ }
+ 
+-function createPiShim(installDirectory) {
++function createZpiShim(installDirectory) {
+ 	const binDirectory = join(installDirectory, "node_modules", ".bin");
+ 	if (process.platform === "win32") {
+-		if (existsSync(join(binDirectory, "pi.cmd"))) {
+-			writeFileSync(join(installDirectory, "pi.cmd"), '@ECHO off\r\n"%~dp0node_modules\\.bin\\pi.cmd" %*\r\n');
+-			writeFileSync(join(installDirectory, "pi.ps1"), '& "$PSScriptRoot/node_modules/.bin/pi.ps1" @args\n');
++		if (existsSync(join(binDirectory, "zpi.cmd"))) {
++			writeFileSync(join(installDirectory, "zpi.cmd"), '@ECHO off\r\n"%~dp0node_modules\\.bin\\zpi.cmd" %*\r\n');
++			writeFileSync(join(installDirectory, "zpi.ps1"), '& "$PSScriptRoot/node_modules/.bin/zpi.ps1" @args\n');
+ 			return;
+ 		}
+-		writeFileSync(join(installDirectory, "pi.cmd"), '@ECHO off\r\n"%~dp0node_modules\\.bin\\pi.exe" %*\r\n');
+-		writeFileSync(join(installDirectory, "pi.ps1"), '& "$PSScriptRoot/node_modules/.bin/pi.exe" @args\n');
++		writeFileSync(join(installDirectory, "zpi.cmd"), '@ECHO off\r\n"%~dp0node_modules\\.bin\\zpi.exe" %*\r\n');
++		writeFileSync(join(installDirectory, "zpi.ps1"), '& "$PSScriptRoot/node_modules/.bin/zpi.exe" @args\n');
+ 		return;
+ 	}
+-	symlinkSync(join("node_modules", ".bin", "pi"), join(installDirectory, "pi"));
++	symlinkSync(join("node_modules", ".bin", "zpi"), join(installDirectory, "zpi"));
+ }
+ 
+ const { values } = parseArgs({
+@@ -124,12 +124,12 @@ if (!options.skipInstall) {
+ 			smokeTestNpmConsumer({ artifactSet, directory, packageName: pkg.name });
+ 			if (pkg.name === codingAgentName) smokeTestCodingAgent(directory);
+ 		}
+-		createPiShim(nodeInstallDirectory);
++		createZpiShim(nodeInstallDirectory);
+ 
+ 		if (!options.skipBunInstall) {
+ 			installConsumer({ artifactSet, directory: bunInstallDirectory, packageManager: "bun", packageNames: [codingAgentName] });
+ 			smokeTestCodingAgent(bunInstallDirectory, "bun");
+-			createPiShim(bunInstallDirectory);
++			createZpiShim(bunInstallDirectory);
+ 		}
+ 	} finally {
+ 		rmSync(validationRoot, { force: true, recursive: true });
+@@ -144,19 +144,19 @@ for (const pkg of artifactSet.packages) console.log(`  ${pkg.tarballPath}`);
+ if (!options.skipInstall) {
+ 	console.log("\nLocal Bun binary release:");
+ 	console.log(`  ${binaryDirectory}`);
+-	console.log(`  ${join(outDir, `pi-${binaryPlatform}.${String(binaryPlatform).startsWith("windows-") ? "zip" : "tar.gz"}`)}`);
++	console.log(`  ${join(outDir, `zpi-${binaryPlatform}.${String(binaryPlatform).startsWith("windows-") ? "zip" : "tar.gz"}`)}`);
+ 	console.log("\nRun the local Bun binary release from outside the repository:");
+-	console.log(`  ${join(binaryDirectory, String(binaryPlatform).startsWith("windows-") ? "pi.exe" : "pi")} --help`);
++	console.log(`  ${join(binaryDirectory, String(binaryPlatform).startsWith("windows-") ? "zpi.exe" : "zpi")} --help`);
+ 
+ 	console.log("\nIsolated npm install:");
+ 	console.log(`  ${nodeInstallDirectory}`);
+ 	console.log("\nRun the locally packed npm CLI from outside the repository:");
+-	console.log(`  ${join(nodeInstallDirectory, process.platform === "win32" ? "pi.cmd" : "pi")} --help`);
++	console.log(`  ${join(nodeInstallDirectory, process.platform === "win32" ? "zpi.cmd" : "zpi")} --help`);
+ 
+ 	if (!options.skipBunInstall) {
+ 		console.log("\nIsolated Bun package install:");
+ 		console.log(`  ${bunInstallDirectory}`);
+ 		console.log("\nRun the locally packed Bun package CLI from outside the repository:");
+-		console.log(`  ${join(bunInstallDirectory, process.platform === "win32" ? "pi.cmd" : "pi")} --help`);
++		console.log(`  ${join(bunInstallDirectory, process.platform === "win32" ? "zpi.cmd" : "zpi")} --help`);
+ 	}
+ }

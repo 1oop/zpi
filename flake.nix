@@ -1,5 +1,5 @@
 {
-  description = "Pi coding agent";
+  description = "zpi coding agent";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -35,20 +35,20 @@
     {
       packages = forAllSystems (system: {
         default = packageFor system;
-        pi = packageFor system;
+        zpi = packageFor system;
       });
 
       apps = forAllSystems (system: {
         default = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/pi";
-          meta.description = "Pi coding agent";
+          program = "${self.packages.${system}.default}/bin/zpi";
+          meta.description = "zpi coding agent";
         };
-        pi = self.apps.${system}.default;
+        zpi = self.apps.${system}.default;
       });
 
       overlays.default = final: _previous: {
-        pi = final.callPackage ./nix/package.nix { source = self; };
+        zpi = final.callPackage ./nix/package.nix { source = self; };
       };
     };
 }
