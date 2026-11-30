@@ -628,6 +628,26 @@ index 77d73f324..cd03bfd71 100644
  		expect(await credentials.read(PROVIDER_ID)).toMatchObject({ type: "api_key", key: "sk-test" });
  	});
  
+diff --git a/packages/coding-agent/test/auth-logout.test.ts b/packages/coding-agent/test/auth-logout.test.ts
+index 5f050e07e..e64a112d4 100644
+--- a/packages/coding-agent/test/auth-logout.test.ts
++++ b/packages/coding-agent/test/auth-logout.test.ts
+@@ -30,13 +30,13 @@ const oauthCredential = {
+ 	expires: Date.now() + 3_600_000,
+ } as const;
+ 
+-describe("pi auth logout", () => {
++describe("zpi auth logout", () => {
+ 	test("requires exactly one provider", async () => {
+ 		const { errors, run } = await setup({});
+ 		for (const args of [[], ["--api-key"], ["radius", "extra"]]) {
+ 			errors.length = 0;
+ 			expect(await run(args)).toBe(1);
+-			expect(errors).toEqual(["Usage: pi auth logout <provider>"]);
++			expect(errors).toEqual(["Usage: zpi auth logout <provider>"]);
+ 		}
+ 	});
+ 
 diff --git a/packages/coding-agent/test/credential-print.test.ts b/packages/coding-agent/test/credential-print.test.ts
 index ebf306f4b..62fc995f6 100644
 --- a/packages/coding-agent/test/credential-print.test.ts
@@ -711,6 +731,43 @@ index c3d55471f..cc0de8164 100644
  		expect(readConfig(join(agentDir, "mcp.json")).mcpServers).toMatchObject({
  			sentry: { url: "https://mcp.sentry.dev/mcp", oauth: { clientId: "pi", clientName: "Claude Code" } },
  		});
+diff --git a/packages/coding-agent/test/mcp-oauth-refresh.test.ts b/packages/coding-agent/test/mcp-oauth-refresh.test.ts
+index a4e1768e4..3b8f8fefd 100644
+--- a/packages/coding-agent/test/mcp-oauth-refresh.test.ts
++++ b/packages/coding-agent/test/mcp-oauth-refresh.test.ts
+@@ -235,24 +235,24 @@ describe("MCP OAuth client ID metadata documents", () => {
+ 		expect(server.authorizations[0].get("client_id")).toBe("client-1");
+ 	});
+ 
+-	// #11426
+-	it("uses pi's document by default when authorization responses name their issuer", async () => {
++	// #11426; pi.dev's documents name pi, so a rebranded build registers dynamically by default.
++	it("registers dynamically by default when authorization responses name their issuer", async () => {
+ 		const { server, store, signIn } = await startServer({ cimd: true, issParameter: true });
+ 		await signIn({});
+ 		const [authorization] = server.authorizations;
+-		expect(authorization.get("client_id")).toBe("https://pi.dev/oauth/client.json");
++		expect(authorization.get("client_id")).toBe("client-1");
+ 		const redirect = new URL(authorization.get("redirect_uri") ?? "");
+ 		expect(`${redirect.hostname}${redirect.pathname}`).toBe("127.0.0.1/callback");
+ 		expect(redirect.port).not.toBe("");
+-		expect(server.registrations).toEqual([]);
+-		expect(server.tokenRequests[0].get("client_id")).toBe("https://pi.dev/oauth/client.json");
++		expect(server.registrations).toHaveLength(1);
++		expect(server.tokenRequests[0].get("client_id")).toBe("client-1");
+ 		expect(server.tokenRequests[0].get("redirect_uri")).toBe(redirect.href);
+-		// The document is not stored, so signing in again refreshes the tokens instead of discarding them.
+-		expect((await store.load())?.clientInformation).toBeUndefined();
++		// The registered client is stored, so signing in again refreshes its tokens.
++		expect((await store.load())?.clientInformation?.client_id).toBe("client-1");
+ 		await signIn({});
+ 		expect(server.authorizations).toHaveLength(1);
+ 		expect(server.tokenRequests[1].get("grant_type")).toBe("refresh_token");
+-		expect(server.tokenRequests[1].get("client_id")).toBe("https://pi.dev/oauth/client.json");
++		expect(server.tokenRequests[1].get("client_id")).toBe("client-1");
+ 	});
+ 
+ 	// #11426
 diff --git a/packages/coding-agent/test/package-command-paths.test.ts b/packages/coding-agent/test/package-command-paths.test.ts
 index baf06369a..6115f7a25 100644
 --- a/packages/coding-agent/test/package-command-paths.test.ts
@@ -877,6 +934,28 @@ index baf06369a..6115f7a25 100644
  			expect(stderr).toContain("exited with code 23");
  			const recordedCalls = JSON.parse(readFileSync(recordPath, "utf-8")) as string[][];
  			expect(recordedCalls).toEqual([
+diff --git a/packages/coding-agent/test/package-distribution.test.ts b/packages/coding-agent/test/package-distribution.test.ts
+index 0cbf4f23e..5efce2bc2 100644
+--- a/packages/coding-agent/test/package-distribution.test.ts
++++ b/packages/coding-agent/test/package-distribution.test.ts
+@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
+ import { describe, expect, test } from "vitest";
+ 
+ interface CodingAgentPackageJson {
+-	bin: { pi: string };
++	bin: { zpi: string };
+ 	main: string;
+ 	exports: {
+ 		".": { import: string; types: string };
+@@ -16,7 +16,7 @@ const packageJson = JSON.parse(
+ 
+ describe("package distribution entrypoints", () => {
+ 	test("uses the bundle for executables and modular output for libraries", () => {
+-		expect(packageJson.bin.pi).toBe("dist/bundle/cli.js");
++		expect(packageJson.bin.zpi).toBe("dist/bundle/cli.js");
+ 		expect(packageJson.main).toBe("./dist/index.js");
+ 		expect(packageJson.exports["."].import).toBe("./dist/index.js");
+ 		expect(packageJson.exports["./rpc-entry"].import).toBe("./dist/bundle/rpc-entry.js");
 diff --git a/packages/coding-agent/test/program-status-reporter.test.ts b/packages/coding-agent/test/program-status-reporter.test.ts
 index aa09333ac..af28e1bb0 100644
 --- a/packages/coding-agent/test/program-status-reporter.test.ts
@@ -890,6 +969,47 @@ index aa09333ac..af28e1bb0 100644
  
  		send({ type: "agent_start" });
  		expect(last()).toEqual({ state: "working", message: "Fix login" });
+diff --git a/packages/coding-agent/test/resource-loader.test.ts b/packages/coding-agent/test/resource-loader.test.ts
+index e68b4cfea..5d3481e49 100644
+--- a/packages/coding-agent/test/resource-loader.test.ts
++++ b/packages/coding-agent/test/resource-loader.test.ts
+@@ -103,11 +103,11 @@ describe("DefaultResourceLoader", () => {
+ 			expect(warnings).toHaveLength(1);
+ 			expect(warnings[0].path).toBe("npm:broken-package");
+ 			expect(warnings[0].warning).toMatch(/^failed to install \(.*failed with code 1\)\./);
+-			expect(warnings[0].warning).toContain('Run "pi remove npm:broken-package" to remove it from settings.json.');
++			expect(warnings[0].warning).toContain('Run "zpi remove npm:broken-package" to remove it from settings.json.');
+ 		});
+ 
+ 		// #11088
+-		it("should point temporary extension sources at the source instead of pi remove", async () => {
++		it("should point temporary extension sources at the source instead of zpi remove", async () => {
+ 			vi.stubEnv("PI_OFFLINE", "");
+ 			const loader = new DefaultResourceLoader({
+ 				cwd,
+@@ -124,11 +124,11 @@ describe("DefaultResourceLoader", () => {
+ 			expect(warnings).toHaveLength(1);
+ 			expect(warnings[0].path).toBe("npm:broken-package");
+ 			expect(warnings[0].warning).toContain("Check the source and try again.");
+-			expect(warnings[0].warning).not.toContain("pi remove");
++			expect(warnings[0].warning).not.toContain("zpi remove");
+ 		});
+ 
+ 		// #11088
+-		it("should point project extension packages at pi remove --local", async () => {
++		it("should point project extension packages at zpi remove --local", async () => {
+ 			vi.stubEnv("PI_OFFLINE", "");
+ 			writeFileSync(
+ 				join(agentDir, "settings.json"),
+@@ -146,7 +146,7 @@ describe("DefaultResourceLoader", () => {
+ 
+ 			const warnings = loader.getExtensions().warnings ?? [];
+ 			expect(warnings).toHaveLength(1);
+-			expect(warnings[0].warning).toContain('Run "pi remove npm:broken-package --local"');
++			expect(warnings[0].warning).toContain('Run "zpi remove npm:broken-package --local"');
+ 		});
+ 
+ 		// #11088
 diff --git a/packages/coding-agent/test/sdk-client-identity.test.ts b/packages/coding-agent/test/sdk-client-identity.test.ts
 index 245f4a20a..659a6c66c 100644
 --- a/packages/coding-agent/test/sdk-client-identity.test.ts
@@ -949,6 +1069,99 @@ index 245f4a20a..659a6c66c 100644
  	});
  
  	it("adds OpenCode session headers for custom OpenCode providers", async () => {
+diff --git a/packages/coding-agent/test/session-file-invalid.test.ts b/packages/coding-agent/test/session-file-invalid.test.ts
+index 915936562..fbcb5363f 100644
+--- a/packages/coding-agent/test/session-file-invalid.test.ts
++++ b/packages/coding-agent/test/session-file-invalid.test.ts
+@@ -59,7 +59,7 @@ describe("--session invalid file handling", () => {
+ 		const result = await runCli(["--session", sessionFile, "-p", "hi"], projectDir, agentDir);
+ 
+ 		expect(result.code).toBe(1);
+-		expect(result.stderr).toContain(`Error: Session file is not a valid pi session: ${sessionFile}`);
++		expect(result.stderr).toContain(`Error: Session file is not a valid zpi session: ${sessionFile}`);
+ 		expect(result.stderr).not.toContain("SessionManager.open");
+ 		expect(result.stderr).not.toContain("at ");
+ 		expect(readFileSync(sessionFile, "utf8")).toBe(originalContent);
+diff --git a/packages/coding-agent/test/session-manager/file-operations.test.ts b/packages/coding-agent/test/session-manager/file-operations.test.ts
+index d0206ba1f..c56355630 100644
+--- a/packages/coding-agent/test/session-manager/file-operations.test.ts
++++ b/packages/coding-agent/test/session-manager/file-operations.test.ts
+@@ -395,7 +395,7 @@ describe("SessionManager.setSessionFile with corrupted files", () => {
+ 		writeFileSync(noHeaderFile, originalContent);
+ 
+ 		expect(() => SessionManager.open(noHeaderFile, tempDir)).toThrow(
+-			`Session file is not a valid pi session: ${noHeaderFile}`,
++			`Session file is not a valid zpi session: ${noHeaderFile}`,
+ 		);
+ 		expect(readFileSync(noHeaderFile, "utf-8")).toBe(originalContent);
+ 	});
+@@ -406,7 +406,7 @@ describe("SessionManager.setSessionFile with corrupted files", () => {
+ 		writeFileSync(nonSessionFile, originalContent);
+ 
+ 		expect(() => SessionManager.open(nonSessionFile, tempDir)).toThrow(
+-			`Session file is not a valid pi session: ${nonSessionFile}`,
++			`Session file is not a valid zpi session: ${nonSessionFile}`,
+ 		);
+ 		expect(readFileSync(nonSessionFile, "utf-8")).toBe(originalContent);
+ 	});
+diff --git a/packages/coding-agent/test/startup-ui-program-status.test.ts b/packages/coding-agent/test/startup-ui-program-status.test.ts
+index ee2171635..dcfe6c639 100644
+--- a/packages/coding-agent/test/startup-ui-program-status.test.ts
++++ b/packages/coding-agent/test/startup-ui-program-status.test.ts
+@@ -94,7 +94,7 @@ describe("startup dialog program status", () => {
+ 		]);
+ 		const terminal = await startedTerminal();
+ 		expect(terminal.reports).toEqual([
+-			{ state: "blocked", app: "pi", kind: "question", message: "Trust project folder?" },
++			{ state: "blocked", app: "zpi", kind: "question", message: "Trust project folder?" },
+ 		]);
+ 
+ 		terminal.type("\r");
+@@ -112,7 +112,7 @@ describe("startup dialog program status", () => {
+ 		const result = context.ui.confirm("Load project extensions?", "They run with your permissions.");
+ 		const terminal = await startedTerminal();
+ 		expect(terminal.reports).toEqual([
+-			{ state: "blocked", app: "pi", kind: "permission", message: "Load project extensions?" },
++			{ state: "blocked", app: "zpi", kind: "permission", message: "Load project extensions?" },
+ 		]);
+ 
+ 		terminal.type("\r");
+@@ -137,7 +137,7 @@ describe("startup dialog program status", () => {
+ 		});
+ 		const terminal = await startedTerminal();
+ 		expect(terminal.reports).toEqual([
+-			{ state: "blocked", app: "pi", kind: "permission", message: "Trust project folder?" },
++			{ state: "blocked", app: "zpi", kind: "permission", message: "Trust project folder?" },
+ 		]);
+ 
+ 		terminal.type("\r");
+@@ -154,7 +154,7 @@ describe("startup dialog program status", () => {
+ 		const result = context.ui.select("Run project hooks?", ["Run", "Skip"], { blockedKind: "permission" });
+ 		const terminal = await startedTerminal();
+ 		expect(terminal.reports).toEqual([
+-			{ state: "blocked", app: "pi", kind: "permission", message: "Run project hooks?" },
++			{ state: "blocked", app: "zpi", kind: "permission", message: "Run project hooks?" },
+ 		]);
+ 
+ 		terminal.type("\r");
+@@ -165,7 +165,7 @@ describe("startup dialog program status", () => {
+ 		const done = showFirstTimeSetup(SettingsManager.inMemory());
+ 		const terminal = await startedTerminal();
+ 		expect(terminal.reports).toEqual([
+-			{ state: "blocked", app: "pi", kind: "permission", message: "Opt-in to anonymous usage data sharing?" },
++			{ state: "blocked", app: "zpi", kind: "permission", message: "Opt-in to anonymous usage data sharing?" },
+ 		]);
+ 
+ 		terminal.type("\x1b");
+@@ -175,7 +175,7 @@ describe("startup dialog program status", () => {
+ 	it("reports an input as blocked on its title", async () => {
+ 		const result = showStartupInput(SettingsManager.inMemory(), "Project name");
+ 		const terminal = await startedTerminal();
+-		expect(terminal.reports).toEqual([{ state: "blocked", app: "pi", kind: "question", message: "Project name" }]);
++		expect(terminal.reports).toEqual([{ state: "blocked", app: "zpi", kind: "question", message: "Project name" }]);
+ 
+ 		terminal.type("demo");
+ 		terminal.type("\r");
 diff --git a/packages/coding-agent/test/subagent-extension.test.ts b/packages/coding-agent/test/subagent-extension.test.ts
 index a42c6c560..6dc06eb12 100644
 --- a/packages/coding-agent/test/subagent-extension.test.ts
