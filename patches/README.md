@@ -32,4 +32,6 @@ npm run build
 - 命令、启动页、终端标题和发布归档使用 `zpi`。
 - 全局及项目配置目录继续使用 `.pi`，`PI_CODING_AGENT_DIR` 等配置环境变量保持兼容。
 - 内部 npm 包名和扩展 API 保持上游名称，避免破坏已有扩展。
-- 安装/更新遥测和 provider attribution 无条件关闭，忽略旧设置及 `PI_TELEMETRY`。
+- 上游已移除安装/更新遥测（`enableInstallTelemetry`、`telemetry.ts`、`PI_TELEMETRY`），补丁不再包含这部分。
+- provider attribution 在 `src/core/client-identity.ts` 中固定为 `null`，请求不再以 pi 的 CLI agent 身份标识；MCP 登录因上游已识别“被改名的构建”而默认使用动态注册。
+- 上游测试中写死 pi 自身名称的用例跟随补丁改为 zpi（启动对话框状态、会话文件错误、`remove` 提示、package bin、MCP 客户端注册）。
