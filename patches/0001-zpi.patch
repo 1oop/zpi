@@ -235,10 +235,10 @@ index e1c33112f..6ed49659c 100644
        "aarch64-darwin"
        "aarch64-linux"
 diff --git a/package-lock.json b/package-lock.json
-index 30c76a545..f90d77ce1 100644
+index 3016ad956..ad8412bc8 100644
 --- a/package-lock.json
 +++ b/package-lock.json
-@@ -6481,7 +6481,7 @@
+@@ -6490,7 +6490,7 @@
  				"yaml": "2.9.0"
  			},
  			"bin": {
@@ -248,7 +248,7 @@ index 30c76a545..f90d77ce1 100644
  			"devDependencies": {
  				"@types/cross-spawn": "6.0.6",
 diff --git a/packages/coding-agent/examples/extensions/subagent/index.ts b/packages/coding-agent/examples/extensions/subagent/index.ts
-index 28dbc0e45..17e7706b2 100644
+index 5b191b193..020f138dc 100644
 --- a/packages/coding-agent/examples/extensions/subagent/index.ts
 +++ b/packages/coding-agent/examples/extensions/subagent/index.ts
 @@ -1,7 +1,7 @@
@@ -278,7 +278,7 @@ index 28dbc0e45..17e7706b2 100644
  
  type OnUpdateCallback = (partial: AgentToolResult<SubagentDetails>) => void;
 diff --git a/packages/coding-agent/install-lock/package-lock.json b/packages/coding-agent/install-lock/package-lock.json
-index f284b6c03..13473f656 100644
+index 91dba8b65..a80e29bfd 100644
 --- a/packages/coding-agent/install-lock/package-lock.json
 +++ b/packages/coding-agent/install-lock/package-lock.json
 @@ -484,7 +484,7 @@
@@ -291,7 +291,7 @@ index f284b6c03..13473f656 100644
  			"engines": {
  				"node": ">=22.19.0"
 diff --git a/packages/coding-agent/package.json b/packages/coding-agent/package.json
-index e1a43e9b4..f21f585a2 100644
+index 3af8e3b53..aff8b16ef 100644
 --- a/packages/coding-agent/package.json
 +++ b/packages/coding-agent/package.json
 @@ -4,10 +4,11 @@
@@ -317,10 +317,10 @@ index e1a43e9b4..f21f585a2 100644
  		"copy-binary-assets": "node ../../scripts/package-files.mjs copy package.json README.md CHANGELOG.md docs examples ../../node_modules/@silvia-odwyer/photon-node/photon_rs_bg.wasm dist && node ../../scripts/package-files.mjs copy \"src/modes/interactive/theme/*.json\" dist/theme && node ../../scripts/package-files.mjs copy \"src/modes/interactive/assets/*.png\" dist/assets && node ../../scripts/package-files.mjs copy src/core/export-html/template.html dist/export-html && node ../../scripts/package-files.mjs copy \"src/core/export-html/vendor/*.js\" dist/export-html/vendor",
  		"test": "vitest --run",
 diff --git a/packages/coding-agent/schemas/settings.schema.json b/packages/coding-agent/schemas/settings.schema.json
-index cc28afe3a..b20995dda 100644
+index f1dce7026..7aa74cdd0 100644
 --- a/packages/coding-agent/schemas/settings.schema.json
 +++ b/packages/coding-agent/schemas/settings.schema.json
-@@ -273,7 +273,7 @@
+@@ -268,7 +268,7 @@
          "type": "string"
        },
        "minItems": 1,
@@ -329,22 +329,11 @@ index cc28afe3a..b20995dda 100644
      },
      "collapseChangelog": {
        "type": "boolean",
-@@ -282,8 +282,8 @@
-     },
-     "enableInstallTelemetry": {
-       "type": "boolean",
--      "description": "Send an anonymous version and update ping after changelog-detected updates.",
--      "default": true
-+      "description": "Legacy pi setting; ignored because zpi always disables install telemetry.",
-+      "default": false
-     },
-     "enableAnalytics": {
-       "type": "boolean",
 diff --git a/packages/coding-agent/src/cli/args.ts b/packages/coding-agent/src/cli/args.ts
-index bf38841d2..5ae969046 100644
+index a06f72fe5..a47092f5d 100644
 --- a/packages/coding-agent/src/cli/args.ts
 +++ b/packages/coding-agent/src/cli/args.ts
-@@ -290,7 +290,7 @@ ${chalk.bold("Commands:")}
+@@ -340,7 +340,7 @@ ${chalk.bold("Commands:")}
    ${APP_NAME} install <source> [-l]     Install extension source and add to settings
    ${APP_NAME} remove <source> [-l]      Remove extension source from settings
    ${APP_NAME} uninstall <source> [-l]   Alias for remove
@@ -353,14 +342,12 @@ index bf38841d2..5ae969046 100644
    ${APP_NAME} list                      List installed extensions from settings
    ${APP_NAME} config [-l]               Open TUI to enable/disable package resources (Tab switches scope)
    ${APP_NAME} auth <command>            Log in or out, print credentials, or check provider readiness
-@@ -465,8 +465,8 @@ ${chalk.bold("Environment Variables:")}
+@@ -516,7 +516,7 @@ ${chalk.bold("Environment Variables:")}
    ${ENV_SESSION_DIR.padEnd(32)} - Session storage directory (overridden by --session-dir)
    PI_PACKAGE_DIR                   - Override package directory (for Nix/Guix store paths)
    PI_OFFLINE                       - Disable startup network operations when set to 1/true/yes
 -  PI_SELF_UPDATE_COMMAND           - Command pi update runs to update pi itself ({packageName}, {version}, {installSpec})
--  PI_TELEMETRY                     - Override install telemetry when set to 1/true/yes or 0/false/no
 +  PI_SELF_UPDATE_COMMAND           - Command zpi update runs to update zpi itself ({packageName}, {version}, {installSpec})
-+  PI_TELEMETRY                     - Ignored; install telemetry is always disabled in zpi
    PI_SHARE_VIEWER_URL              - Base URL for /share command (default: https://pi.dev/session/)
  
  ${chalk.bold("Built-in Tool Names:")}
@@ -399,7 +386,7 @@ index 59a201440..6557c2ef1 100644
   */
  export async function runAuthLogout(args: string[], options: AuthLogoutOptions): Promise<number> {
 diff --git a/packages/coding-agent/src/config.ts b/packages/coding-agent/src/config.ts
-index 5a9552d5d..fddb388aa 100644
+index b3eef2e88..2fdb36231 100644
 --- a/packages/coding-agent/src/config.ts
 +++ b/packages/coding-agent/src/config.ts
 @@ -606,9 +606,9 @@ export const APP_TITLE: string = piConfigName ? APP_NAME : "π";
@@ -415,24 +402,34 @@ index 5a9552d5d..fddb388aa 100644
  
  export function expandTildePath(path: string): string {
  	return normalizePath(path);
-diff --git a/packages/coding-agent/src/core/settings-defaults.ts b/packages/coding-agent/src/core/settings-defaults.ts
-index 2191ce1d0..30f84fc38 100644
---- a/packages/coding-agent/src/core/settings-defaults.ts
-+++ b/packages/coding-agent/src/core/settings-defaults.ts
-@@ -29,7 +29,7 @@ export const SETTINGS_DEFAULTS = {
- 	quietStartup: false,
- 	defaultProjectTrust: "ask",
- 	collapseChangelog: false,
--	enableInstallTelemetry: true,
-+	enableInstallTelemetry: false,
- 	enableAnalytics: false,
- 	enableSkillCommands: true,
- 	terminal: {
+diff --git a/packages/coding-agent/src/core/client-identity.ts b/packages/coding-agent/src/core/client-identity.ts
+index bff4c2a36..5cc9fa3cc 100644
+--- a/packages/coding-agent/src/core/client-identity.ts
++++ b/packages/coding-agent/src/core/client-identity.ts
+@@ -1,14 +1,14 @@
+-import { type ClientIdentity, PI_ATTRIBUTION } from "@earendil-works/pi-ai";
++import type { ClientIdentity } from "@earendil-works/pi-ai";
+ import { VERSION } from "../config.ts";
+ 
+ /**
+- * How pi's requests identify it to providers: a detailed `User-Agent` with pi's version, and attribution to pi as a
+- * CLI agent.
++ * How zpi's requests identify it to providers: a detailed `User-Agent` with zpi's version, and no attribution to pi as
++ * a CLI agent.
+  */
+ export function getClientIdentity(): ClientIdentity {
+ 	return {
+ 		userAgent: "detailed",
+ 		version: VERSION,
+-		attribution: PI_ATTRIBUTION,
++		attribution: null,
+ 	};
+ }
 diff --git a/packages/coding-agent/src/core/settings-schema.ts b/packages/coding-agent/src/core/settings-schema.ts
-index 1ef797338..c5451aab5 100644
+index 2002e7116..85c5c6c89 100644
 --- a/packages/coding-agent/src/core/settings-schema.ts
 +++ b/packages/coding-agent/src/core/settings-schema.ts
-@@ -287,7 +287,7 @@ export const SettingsSchema = Type.Object(
+@@ -308,7 +308,7 @@ export const SettingsSchema = Type.Object(
  			Type.Array(Type.String(), {
  				minItems: 1,
  				description:
@@ -441,37 +438,6 @@ index 1ef797338..c5451aab5 100644
  			}),
  		),
  		collapseChangelog: Type.Optional(
-@@ -298,7 +298,7 @@ export const SettingsSchema = Type.Object(
- 		),
- 		enableInstallTelemetry: Type.Optional(
- 			Type.Boolean({
--				description: "Send an anonymous version and update ping after changelog-detected updates.",
-+				description: "Legacy pi setting; ignored because zpi always disables install telemetry.",
- 				default: SETTINGS_DEFAULTS.enableInstallTelemetry,
- 			}),
- 		),
-diff --git a/packages/coding-agent/src/core/telemetry.ts b/packages/coding-agent/src/core/telemetry.ts
-index 25111c2b3..eca6da4ae 100644
---- a/packages/coding-agent/src/core/telemetry.ts
-+++ b/packages/coding-agent/src/core/telemetry.ts
-@@ -1,13 +1,9 @@
- import type { SettingsManager } from "./settings-manager.ts";
- 
--function isTruthyEnvFlag(value: string | undefined): boolean {
--	if (!value) return false;
--	return value === "1" || value.toLowerCase() === "true" || value.toLowerCase() === "yes";
--}
--
-+/** zpi never reports installs or adds provider attribution, regardless of legacy settings or environment variables. */
- export function isInstallTelemetryEnabled(
--	settingsManager: SettingsManager,
--	telemetryEnv: string | undefined = process.env.PI_TELEMETRY,
-+	_settingsManager: SettingsManager,
-+	_telemetryEnv: string | undefined = process.env.PI_TELEMETRY,
- ): boolean {
--	return telemetryEnv !== undefined ? isTruthyEnvFlag(telemetryEnv) : settingsManager.getEnableInstallTelemetry();
-+	return false;
- }
 diff --git a/packages/coding-agent/src/index.ts b/packages/coding-agent/src/index.ts
 index bfa256ab8..5d8612f4a 100644
 --- a/packages/coding-agent/src/index.ts
@@ -510,24 +476,10 @@ index cd606a17e..ac8e3141e 100644
  	return `${foregroundAnsi(CORAL, mode)}P${RESET}${foregroundAnsi(YELLOW, mode)}i${RESET}`;
  }
 diff --git a/packages/coding-agent/src/modes/interactive/components/settings-selector.ts b/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
-index e0cca789f..ae132becf 100644
+index c40cbeb3f..e439ee468 100644
 --- a/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
 +++ b/packages/coding-agent/src/modes/interactive/components/settings-selector.ts
-@@ -571,13 +571,6 @@ export class SettingsSelectorComponent extends Container {
- 				currentValue: String(config.quietStartup),
- 				values: ["true", "header", "false"],
- 			},
--			{
--				id: "install-telemetry",
--				label: "Install telemetry",
--				description: "Send an anonymous version/update ping after changelog-detected updates",
--				currentValue: config.enableInstallTelemetry ? "true" : "false",
--				values: ["true", "false"],
--			},
- 			{
- 				id: "default-project-trust",
- 				label: "Default project trust",
-@@ -820,7 +813,7 @@ export class SettingsSelectorComponent extends Container {
+@@ -856,7 +856,7 @@ export class SettingsSelectorComponent extends Container {
  		items.splice(skillCommandsIndex + 1, 0, {
  			id: "show-hardware-cursor",
  			label: "Show hardware cursor",
@@ -536,21 +488,11 @@ index e0cca789f..ae132becf 100644
  			currentValue: config.showHardwareCursor ? "true" : "false",
  			values: ["true", "false"],
  		});
-@@ -939,9 +932,6 @@ export class SettingsSelectorComponent extends Container {
- 					case "quiet-startup":
- 						callbacks.onQuietStartupChange(newValue === "header" ? "header" : newValue === "true");
- 						break;
--					case "install-telemetry":
--						callbacks.onEnableInstallTelemetryChange(newValue === "true");
--						break;
- 					case "default-project-trust": {
- 						const defaultProjectTrust = DEFAULT_PROJECT_TRUST_BY_LABEL.get(newValue);
- 						if (defaultProjectTrust) {
 diff --git a/packages/coding-agent/src/package-manager-cli.ts b/packages/coding-agent/src/package-manager-cli.ts
-index 3b1095912..18f8a2d16 100644
+index da9477544..e4ddcac26 100644
 --- a/packages/coding-agent/src/package-manager-cli.ts
 +++ b/packages/coding-agent/src/package-manager-cli.ts
-@@ -311,7 +311,7 @@ function getPackageCommandUsage(command: PackageCommand): string {
+@@ -321,7 +321,7 @@ function getPackageCommandUsage(command: PackageCommand): string {
  		case "remove":
  			return `${APP_NAME} remove <source> [-l] [--approve|--no-approve]`;
  		case "update":
@@ -559,7 +501,7 @@ index 3b1095912..18f8a2d16 100644
  		case "list":
  			return `${APP_NAME} list [--approve|--no-approve]`;
  	}
-@@ -379,24 +379,24 @@ Examples:
+@@ -389,24 +389,24 @@ Examples:
  			console.log(`${chalk.bold("Usage:")}
    ${getPackageCommandUsage("update")}
  
@@ -591,7 +533,7 @@ index 3b1095912..18f8a2d16 100644
  `);
  			return;
  
-@@ -573,7 +573,7 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined
+@@ -583,7 +583,7 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined
  			}
  			updateTarget = { type: "extensions", source: extensionFlagSource };
  		} else if (source) {
@@ -600,7 +542,7 @@ index 3b1095912..18f8a2d16 100644
  			if (sourceIsSelf) {
  				updateTarget = extensionsFlag ? { type: "all" } : { type: "self" };
  			} else {
-@@ -783,7 +783,7 @@ async function runConfiguredSelfUpdate(argv: string[], plan: SelfUpdatePlan): Pr
+@@ -793,7 +793,7 @@ async function runConfiguredSelfUpdate(argv: string[], plan: SelfUpdatePlan): Pr
  		return;
  	}
  	// Exit code 0 does not prove an update. Wrappers such as mise or Nix install each version into a
@@ -609,7 +551,7 @@ index 3b1095912..18f8a2d16 100644
  	const change = detectInstallChange();
  	const installedVersion =
  		change?.kind === "updated" && change.version === plan.version ? change.version : readVersionOnPath();
-@@ -798,9 +798,9 @@ async function runConfiguredSelfUpdate(argv: string[], plan: SelfUpdatePlan): Pr
+@@ -808,9 +808,9 @@ async function runConfiguredSelfUpdate(argv: string[], plan: SelfUpdatePlan): Pr
  	);
  }
  
@@ -700,10 +642,10 @@ index ebf306f4b..62fc995f6 100644
  			expect(process.exitCode).toBe(1);
  		} finally {
 diff --git a/packages/coding-agent/test/first-time-setup.test.ts b/packages/coding-agent/test/first-time-setup.test.ts
-index c470e6dcc..617534f15 100644
+index c0a499396..1e3e72269 100644
 --- a/packages/coding-agent/test/first-time-setup.test.ts
 +++ b/packages/coding-agent/test/first-time-setup.test.ts
-@@ -33,8 +33,8 @@ describe("shouldRunFirstTimeSetup", () => {
+@@ -41,8 +41,8 @@ describe("shouldRunFirstTimeSetup", () => {
  		}
  	});
  
@@ -770,7 +712,7 @@ index c3d55471f..cc0de8164 100644
  			sentry: { url: "https://mcp.sentry.dev/mcp", oauth: { clientId: "pi", clientName: "Claude Code" } },
  		});
 diff --git a/packages/coding-agent/test/package-command-paths.test.ts b/packages/coding-agent/test/package-command-paths.test.ts
-index 0732ae627..f96adafe4 100644
+index baf06369a..6115f7a25 100644
 --- a/packages/coding-agent/test/package-command-paths.test.ts
 +++ b/packages/coding-agent/test/package-command-paths.test.ts
 @@ -71,7 +71,7 @@ fs.writeFileSync(${JSON.stringify(npmRecordPath)}, JSON.stringify(args));
@@ -845,7 +787,7 @@ index 0732ae627..f96adafe4 100644
  		);
  		expect(process.exitCode).toBe(1);
  	});
-@@ -900,7 +900,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
+@@ -928,7 +928,7 @@ if (process.platform !== "win32") fs.chmodSync(piPath, 0o755);
  		chmodSync(shimPath, 0o755);
  	}
  
@@ -854,7 +796,7 @@ index 0732ae627..f96adafe4 100644
  	function prepareSelfUpdateCommand(piVersion: string, exitCode = 0): { scriptPath: string; recordPath: string } {
  		const binDir = join(tempDir, "self-update-bin");
  		const scriptPath = join(tempDir, "self-update.cjs");
-@@ -915,7 +915,7 @@ process.exit(${exitCode});
+@@ -943,7 +943,7 @@ process.exit(${exitCode});
  		);
  		writeFileSync(piScriptPath, `console.log(${JSON.stringify(piVersion)});\n`);
  		writeNodeShim(binDir, "pi-wrapper", scriptPath);
@@ -863,7 +805,7 @@ index 0732ae627..f96adafe4 100644
  		process.env.PATH = `${binDir}${delimiter}${originalPath ?? ""}`;
  		return { scriptPath, recordPath };
  	}
-@@ -947,8 +947,8 @@ process.exit(${exitCode});
+@@ -975,8 +975,8 @@ process.exit(${exitCode});
  		expect(existsSync(npmRecordPath)).toBe(false);
  		const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
  		expect(stdout).toContain("Read me");
@@ -874,7 +816,7 @@ index 0732ae627..f96adafe4 100644
  		expect(errorSpy).not.toHaveBeenCalled();
  		expect(process.exitCode).toBeUndefined();
  	});
-@@ -975,7 +975,7 @@ process.exit(${exitCode});
+@@ -1003,7 +1003,7 @@ process.exit(${exitCode});
  		await expect(runPackageCommandDirectly(["update", "--self"])).resolves.toBeUndefined();
  		expect(existsSync(recordPath)).toBe(false);
  		expect(logSpy.mock.calls.map(([message]) => String(message)).join("\n")).toContain(
@@ -883,7 +825,7 @@ index 0732ae627..f96adafe4 100644
  		);
  
  		fetchMock.mockImplementation(async () => Response.json({ version: targetVersion }));
-@@ -998,9 +998,9 @@ process.exit(${exitCode});
+@@ -1026,9 +1026,9 @@ process.exit(${exitCode});
  
  		const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
  		expect(stdout).toContain(
@@ -895,7 +837,7 @@ index 0732ae627..f96adafe4 100644
  		expect(process.exitCode).toBeUndefined();
  	});
  
-@@ -1095,7 +1095,7 @@ else fs.writeFileSync(${JSON.stringify(recordPath)},JSON.stringify(args));
+@@ -1123,7 +1123,7 @@ else fs.writeFileSync(${JSON.stringify(recordPath)},JSON.stringify(args));
  			expect(recordedArgs).toContain(`${PACKAGE_NAME}@${VERSION}`);
  			expect(recordedArgs).not.toContain(PACKAGE_NAME);
  			expect(recordedArgs).not.toContain(projectPrefix);
@@ -904,7 +846,7 @@ index 0732ae627..f96adafe4 100644
  		} finally {
  			logSpy.mockRestore();
  			errorSpy.mockRestore();
-@@ -1141,7 +1141,7 @@ else fs.writeFileSync(${JSON.stringify(recordPath)},JSON.stringify(args));
+@@ -1169,7 +1169,7 @@ else fs.writeFileSync(${JSON.stringify(recordPath)},JSON.stringify(args));
  			const recordedArgs = JSON.parse(readFileSync(recordPath, "utf-8")) as string[];
  			expect(recordedArgs).toContain(`${PACKAGE_NAME}@${targetVersion}`);
  			expect(recordedArgs).not.toContain(PACKAGE_NAME);
@@ -913,7 +855,7 @@ index 0732ae627..f96adafe4 100644
  		} finally {
  			logSpy.mockRestore();
  			errorSpy.mockRestore();
-@@ -1233,10 +1233,10 @@ else {
+@@ -1261,10 +1261,10 @@ else {
  			expect(process.exitCode).toBe(1);
  			const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
  			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
@@ -926,7 +868,7 @@ index 0732ae627..f96adafe4 100644
  		} finally {
  			logSpy.mockRestore();
  			errorSpy.mockRestore();
-@@ -1286,7 +1286,7 @@ if(args.includes("install")) process.exit(23);
+@@ -1314,7 +1314,7 @@ if(args.includes("install")) process.exit(23);
  			expect(process.exitCode).toBe(1);
  			const stdout = logSpy.mock.calls.map(([message]) => String(message)).join("\n");
  			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
@@ -949,7 +891,7 @@ index aa09333ac..af28e1bb0 100644
  		send({ type: "agent_start" });
  		expect(last()).toEqual({ state: "working", message: "Fix login" });
 diff --git a/packages/coding-agent/test/sdk-client-identity.test.ts b/packages/coding-agent/test/sdk-client-identity.test.ts
-index bf9c97082..59a0bfce2 100644
+index 245f4a20a..659a6c66c 100644
 --- a/packages/coding-agent/test/sdk-client-identity.test.ts
 +++ b/packages/coding-agent/test/sdk-client-identity.test.ts
 @@ -8,7 +8,6 @@ import {
@@ -960,7 +902,7 @@ index bf9c97082..59a0bfce2 100644
  	type SimpleStreamOptions,
  } from "@earendil-works/pi-ai";
  import { afterEach, beforeEach, describe, expect, it } from "vitest";
-@@ -139,20 +138,16 @@ describe("createAgentSession client identity", () => {
+@@ -127,39 +126,31 @@ describe("createAgentSession client identity", () => {
  		}
  	}
  
@@ -983,18 +925,30 @@ index bf9c97082..59a0bfce2 100644
 +		expect(getAttributionHeaders(model, options?.identity)).toEqual({});
  	});
  
- 	it("turns attribution off when telemetry is disabled", async () => {
-@@ -163,8 +158,8 @@ describe("createAgentSession client identity", () => {
- 		expect(getAttributionHeaders(model, options?.identity)).toEqual({});
+-	it("always sends provider attribution headers", async () => {
++	it("sends no provider attribution headers for any provider", async () => {
+ 		const nvidiaModel = createModel("nvidia", "https://integrate.api.nvidia.com/v1");
+ 		const nvidiaOptions = await captureOptions(nvidiaModel);
+ 		expect(nvidiaOptions?.identity).toEqual({
+ 			userAgent: "detailed",
+ 			version: VERSION,
+-			attribution: PI_ATTRIBUTION,
+-		});
+-		expect(getAttributionHeaders(nvidiaModel, nvidiaOptions?.identity)).toEqual({
+-			"X-BILLING-INVOKE-ORIGIN": "Pi",
++			attribution: null,
+ 		});
++		expect(getAttributionHeaders(nvidiaModel, nvidiaOptions?.identity)).toEqual({});
+ 
+ 		const opencodeModel = createModel("opencode", "https://opencode.ai/zen/v1");
+ 		const opencodeOptions = await captureOptions(opencodeModel);
+-		expect(getAttributionHeaders(opencodeModel, opencodeOptions?.identity)).toEqual({
+-			"x-opencode-client": "pi",
+-		});
++		expect(getAttributionHeaders(opencodeModel, opencodeOptions?.identity)).toEqual({});
  	});
  
--	it("turns attribution off with PI_TELEMETRY=0", async () => {
--		process.env.PI_TELEMETRY = "0";
-+	it("keeps attribution off even with PI_TELEMETRY=1", async () => {
-+		process.env.PI_TELEMETRY = "1";
- 		const options = await captureOptions(createModel("openrouter", "https://openrouter.ai/api/v1"));
- 
- 		expect(options?.identity?.attribution).toBeNull();
+ 	it("adds OpenCode session headers for custom OpenCode providers", async () => {
 diff --git a/packages/coding-agent/test/subagent-extension.test.ts b/packages/coding-agent/test/subagent-extension.test.ts
 index a42c6c560..6dc06eb12 100644
 --- a/packages/coding-agent/test/subagent-extension.test.ts
@@ -1039,16 +993,15 @@ index 82c9c6b33..b52cfeb28 100644
  	});
 diff --git a/packages/coding-agent/test/zpi-distribution.test.ts b/packages/coding-agent/test/zpi-distribution.test.ts
 new file mode 100644
-index 000000000..23064ec78
+index 000000000..95c5f52e1
 --- /dev/null
 +++ b/packages/coding-agent/test/zpi-distribution.test.ts
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,35 @@
 +import { homedir } from "node:os";
 +import { join } from "node:path";
 +import { describe, expect, it } from "vitest";
 +import { APP_NAME, APP_TITLE, CONFIG_DIR_NAME, ENV_AGENT_DIR, ENV_SESSION_DIR, getAgentDir } from "../src/config.ts";
-+import { SettingsManager } from "../src/core/settings-manager.ts";
-+import { isInstallTelemetryEnabled } from "../src/core/telemetry.ts";
++import { getClientIdentity } from "../src/core/client-identity.ts";
 +import { piWordmark, supportsPiLogo } from "../src/modes/interactive/components/pi-logo.ts";
 +import { initTheme } from "../src/modes/interactive/theme/theme.ts";
 +
@@ -1075,13 +1028,8 @@ index 000000000..23064ec78
 +		expect(piWordmark()).toContain("zpi");
 +	});
 +
-+	it("cannot enable install telemetry through settings or the environment", () => {
-+		const settings = SettingsManager.inMemory();
-+		settings.setEnableInstallTelemetry(true);
-+
-+		expect(settings.getEnableInstallTelemetry()).toBe(true);
-+		expect(isInstallTelemetryEnabled(settings)).toBe(false);
-+		expect(isInstallTelemetryEnabled(settings, "1")).toBe(false);
++	it("sends no provider attribution", () => {
++		expect(getClientIdentity().attribution).toBeNull();
 +	});
 +});
 diff --git a/scripts/build-binaries.sh b/scripts/build-binaries.sh
@@ -1168,10 +1116,10 @@ index 653398448..f6ea1e667 100755
      fi
  done
 diff --git a/scripts/coding-agent-smoke.mjs b/scripts/coding-agent-smoke.mjs
-index 9f2e37efa..11c33ac96 100644
+index 013bf6b26..6df821c3a 100644
 --- a/scripts/coding-agent-smoke.mjs
 +++ b/scripts/coding-agent-smoke.mjs
-@@ -33,7 +33,7 @@ assert.equal(typeof SessionManager.inMemory, "function");
+@@ -32,7 +32,7 @@ assert.equal(typeof SessionManager.inMemory, "function");
  assert.equal(typeof ModelRuntime.create, "function");
  `);
  		execFileSync(runtime, [entry], { cwd: directory, env, stdio: ["inherit", "pipe", "pipe"], timeout: 30_000 });

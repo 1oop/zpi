@@ -200,15 +200,15 @@ describe("workers", () => {
 			version: 1,
 			params: { id: str() },
 			hostAddress: ({ id }) => Team({ id }),
-			variants: { main: { state: { start: unknown() } } },
+			state: { start: unknown() },
 		});
 		const team = [
 			'import { defineFacet, hostKind, remote, str, unknown, WorkerInfo } from "@test/app/v1";',
 			'const Team = hostKind("team", { id: str() });',
-			'const Members = remote("test.members", { version: 1, params: { id: str() }, hostAddress: ({ id }) => Team({ id }), variants: { main: { state: { start: unknown() } } } });',
+			'const Members = remote("test.members", { version: 1, params: { id: str() }, hostAddress: ({ id }) => Team({ id }), state: { start: unknown() } });',
 			"export default defineFacet((host) => host.serve(Members, (_params, _principal, self) => {",
 			"\tconst info = self.get(WorkerInfo, {});",
-			'\treturn { variant: "main", members: { start: self.derive([info.start], ([value]) => value) } };',
+			"\treturn { start: self.derive([info.start], ([value]) => value) };",
 			"}));",
 		].join("\n");
 		const base = await tempDir();
@@ -270,7 +270,7 @@ describe("applying changes one after another", () => {
 		const echo = await app.host.get(Echo, {}, context);
 		const component = app.plugins.component;
 		const build = component.build.bind(component);
-		const rollout = component.rollout.bind(component);
+		const reload = component.reload.bind(component);
 		const events: string[] = [];
 		const built = Promise.withResolvers<void>();
 		const gate = Promise.withResolvers<void>();
@@ -285,9 +285,10 @@ describe("applying changes one after another", () => {
 			}
 			return result;
 		};
-		component.rollout = async (steps, result, ctx) => {
+		// The server's rollout step reloads its host through the component: a rollout reaching the server.
+		component.reload = async (host, result, ctx) => {
 			events.push("rollout");
-			return rollout(steps, result, ctx);
+			return reload(host, result, ctx);
 		};
 		const marks = changesOf(await app.plugins.state.watch(context));
 		const edit = async (text: string): Promise<void> => {
