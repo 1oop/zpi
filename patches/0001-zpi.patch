@@ -235,10 +235,10 @@ index e1c33112f..6ed49659c 100644
        "aarch64-darwin"
        "aarch64-linux"
 diff --git a/package-lock.json b/package-lock.json
-index 3016ad956..ad8412bc8 100644
+index 222c6c122..3ce1ccb9d 100644
 --- a/package-lock.json
 +++ b/package-lock.json
-@@ -6490,7 +6490,7 @@
+@@ -6535,7 +6535,7 @@
  				"yaml": "2.9.0"
  			},
  			"bin": {
@@ -278,10 +278,10 @@ index 5b191b193..020f138dc 100644
  
  type OnUpdateCallback = (partial: AgentToolResult<SubagentDetails>) => void;
 diff --git a/packages/coding-agent/install-lock/package-lock.json b/packages/coding-agent/install-lock/package-lock.json
-index 91dba8b65..a80e29bfd 100644
+index 263bf325f..97fe6f222 100644
 --- a/packages/coding-agent/install-lock/package-lock.json
 +++ b/packages/coding-agent/install-lock/package-lock.json
-@@ -484,7 +484,7 @@
+@@ -485,7 +485,7 @@
  				"yaml": "2.9.0"
  			},
  			"bin": {
@@ -291,7 +291,7 @@ index 91dba8b65..a80e29bfd 100644
  			"engines": {
  				"node": ">=22.19.0"
 diff --git a/packages/coding-agent/package.json b/packages/coding-agent/package.json
-index 3af8e3b53..aff8b16ef 100644
+index 78fda0b03..f87262c5c 100644
 --- a/packages/coding-agent/package.json
 +++ b/packages/coding-agent/package.json
 @@ -4,10 +4,11 @@
@@ -317,7 +317,7 @@ index 3af8e3b53..aff8b16ef 100644
  		"copy-binary-assets": "node ../../scripts/package-files.mjs copy package.json README.md CHANGELOG.md docs examples ../../node_modules/@silvia-odwyer/photon-node/photon_rs_bg.wasm dist && node ../../scripts/package-files.mjs copy \"src/modes/interactive/theme/*.json\" dist/theme && node ../../scripts/package-files.mjs copy \"src/modes/interactive/assets/*.png\" dist/assets && node ../../scripts/package-files.mjs copy src/core/export-html/template.html dist/export-html && node ../../scripts/package-files.mjs copy \"src/core/export-html/vendor/*.js\" dist/export-html/vendor",
  		"test": "vitest --run",
 diff --git a/packages/coding-agent/schemas/settings.schema.json b/packages/coding-agent/schemas/settings.schema.json
-index f1dce7026..7aa74cdd0 100644
+index 21a75c930..8fa9e192c 100644
 --- a/packages/coding-agent/schemas/settings.schema.json
 +++ b/packages/coding-agent/schemas/settings.schema.json
 @@ -268,7 +268,7 @@
@@ -439,7 +439,7 @@ index 2002e7116..85c5c6c89 100644
  		),
  		collapseChangelog: Type.Optional(
 diff --git a/packages/coding-agent/src/index.ts b/packages/coding-agent/src/index.ts
-index bfa256ab8..5d8612f4a 100644
+index 935e593ad..3d7286bc3 100644
 --- a/packages/coding-agent/src/index.ts
 +++ b/packages/coding-agent/src/index.ts
 @@ -4,6 +4,7 @@ export { type Args, parseArgs } from "./cli/args.ts";
@@ -649,10 +649,10 @@ index 5f050e07e..e64a112d4 100644
  	});
  
 diff --git a/packages/coding-agent/test/credential-print.test.ts b/packages/coding-agent/test/credential-print.test.ts
-index ebf306f4b..62fc995f6 100644
+index d781b0924..4a97848c3 100644
 --- a/packages/coding-agent/test/credential-print.test.ts
 +++ b/packages/coding-agent/test/credential-print.test.ts
-@@ -89,7 +89,7 @@ describe("credential print commands", () => {
+@@ -102,7 +102,7 @@ describe("credential print commands", () => {
  			const stderr = errorSpy.mock.calls.map(([message]) => String(message)).join("\n");
  			expect(stderr).toContain('Unknown option --credentails for "auth check".');
  			expect(stderr).toContain(
@@ -1083,10 +1083,10 @@ index 915936562..fbcb5363f 100644
  		expect(result.stderr).not.toContain("at ");
  		expect(readFileSync(sessionFile, "utf8")).toBe(originalContent);
 diff --git a/packages/coding-agent/test/session-manager/file-operations.test.ts b/packages/coding-agent/test/session-manager/file-operations.test.ts
-index d0206ba1f..c56355630 100644
+index bcd251357..8ffeb4f87 100644
 --- a/packages/coding-agent/test/session-manager/file-operations.test.ts
 +++ b/packages/coding-agent/test/session-manager/file-operations.test.ts
-@@ -395,7 +395,7 @@ describe("SessionManager.setSessionFile with corrupted files", () => {
+@@ -472,7 +472,7 @@ describe("SessionManager.setSessionFile with corrupted files", () => {
  		writeFileSync(noHeaderFile, originalContent);
  
  		expect(() => SessionManager.open(noHeaderFile, tempDir)).toThrow(
@@ -1095,7 +1095,7 @@ index d0206ba1f..c56355630 100644
  		);
  		expect(readFileSync(noHeaderFile, "utf-8")).toBe(originalContent);
  	});
-@@ -406,7 +406,7 @@ describe("SessionManager.setSessionFile with corrupted files", () => {
+@@ -483,7 +483,7 @@ describe("SessionManager.setSessionFile with corrupted files", () => {
  		writeFileSync(nonSessionFile, originalContent);
  
  		expect(() => SessionManager.open(nonSessionFile, tempDir)).toThrow(
@@ -1341,6 +1341,19 @@ index 013bf6b26..6df821c3a 100644
  			const output = execFileSync(runtime, [join(packageDir, cli), "--version"], {
  				cwd: directory,
  				encoding: "utf8",
+diff --git a/scripts/coding-agent-smoke.test.mjs b/scripts/coding-agent-smoke.test.mjs
+index f984d0458..3252335d9 100644
+--- a/scripts/coding-agent-smoke.test.mjs
++++ b/scripts/coding-agent-smoke.test.mjs
+@@ -33,7 +33,7 @@ function createFixture(t, { importUndeclared = false } = {}) {
+ 			types: "./dist/index.d.ts",
+ 			exports: { ".": { types: "./dist/index.d.ts", import: "./dist/index.js" } },
+ 			files: ["dist"],
+-			bin: { pi: "dist/bundle/cli.js" },
++			bin: { zpi: "dist/bundle/cli.js" },
+ 		},
+ 		{
+ 			"dist/index.js": `${importUndeclared ? 'import "@earendil-works/undeclared";' : ""}
 diff --git a/scripts/create-source-archive.sh b/scripts/create-source-archive.sh
 index 0330d2a27..e59fe6070 100755
 --- a/scripts/create-source-archive.sh
